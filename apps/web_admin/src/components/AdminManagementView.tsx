@@ -1,4 +1,4 @@
-import { Shield, ShieldCheck, MoreVertical, Edit2, Trash2 } from 'lucide-react';
+import { Shield, ShieldCheck, Edit2, Trash2 } from 'lucide-react';
 
 export function AdminManagementView() {
   const admins = [

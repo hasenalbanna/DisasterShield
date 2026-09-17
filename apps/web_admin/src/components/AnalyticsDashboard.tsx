@@ -1,5 +1,5 @@
 import type { HazardDocument } from '../types/models';
-import { TrendingUp, BarChart2, PieChart, Activity, Zap } from 'lucide-react';
+import { TrendingUp, BarChart2, Activity, Zap } from 'lucide-react';
 
 interface AnalyticsDashboardProps {
   hazards: HazardDocument[];

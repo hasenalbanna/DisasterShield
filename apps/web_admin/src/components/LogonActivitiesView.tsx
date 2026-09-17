@@ -1,4 +1,4 @@
-import { Activity, Clock, ShieldAlert, Monitor, Server } from 'lucide-react';
+import { Activity, Clock, Monitor, Server } from 'lucide-react';
 
 export function LogonActivitiesView() {
   const logs = [
