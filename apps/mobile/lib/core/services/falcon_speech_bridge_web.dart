@@ -6,6 +6,8 @@ external FalconSpeechJS? get _falconSpeech;
 extension type FalconSpeechJS(JSObject _) implements JSObject {
   external void speak(JSString text);
   external JSBoolean listen();
+  external void playAlarm();
+  external void stopAlarm();
 }
 
 @JS('onFalconVoiceRecognized')
@@ -41,5 +43,29 @@ class FalconSpeechBridge {
     } catch (_) {
       return false;
     }
+  }
+
+  static void stopListening() {
+    // No-op or handle cancel on web
+  }
+
+  static void playAlarm() {
+    try {
+      _falconSpeech?.playAlarm();
+    } catch (_) {}
+  }
+
+  static void stopAlarm() {
+    try {
+      _falconSpeech?.stopAlarm();
+    } catch (_) {}
+  }
+
+  static Future<bool> launchWhatsApp({required String phone, required String text}) async {
+    return false;
+  }
+
+  static Future<bool> launchDialer(String number) async {
+    return false;
   }
 }

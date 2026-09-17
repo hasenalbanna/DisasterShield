@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/hazard_model.dart';
 import '../services/firebase_hazard_service.dart';
+import '../services/gemini_crisis_service.dart';
 
 class VoiceCommandResult {
   final String transcript;
@@ -46,7 +47,7 @@ class FalconVoiceAssistantService {
         geohash: 'tc3p18u',
         ward: 'Ward 12 - Emergency Distress Sector',
         description: 'Hands-free voice trigger: "$rawPhrase". Immediate citizen extraction requested.',
-        mediaUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800',
+        mediaUrl: 'assets/images/flood.png',
         audioMemoUrl: 'voice_command_$hazardId.m4a',
         status: 'AREA_ALERT',
         dangerRadiusMeters: 450.0,
@@ -97,7 +98,7 @@ class FalconVoiceAssistantService {
         geohash: 'tc3p18u',
         ward: 'Ward 12 - Lowland Flood Basin',
         description: 'Voice report: "$rawPhrase". Water accumulation exceeding safe threshold.',
-        mediaUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800',
+        mediaUrl: 'assets/images/flood.png',
         status: 'AREA_ALERT',
         dangerRadiusMeters: 350.0,
         verificationCount: 2,
@@ -138,7 +139,7 @@ class FalconVoiceAssistantService {
         geohash: 'tc3p19a',
         ward: 'Ward 12 - Utility Corridor',
         description: 'Voice report: "$rawPhrase". Exposed sparking power infrastructure.',
-        mediaUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800',
+        mediaUrl: 'assets/images/power_hazard.png',
         status: 'COUNCIL_TICKET',
         dangerRadiusMeters: 200.0,
         verificationCount: 2,
@@ -199,10 +200,45 @@ class FalconVoiceAssistantService {
       );
     }
 
-    // Default Fallback
+    // 5. Intelligent Gemini Crisis Fallback Engine
+    final geminiAnalysis = await GeminiCrisisService.analyzeVoiceIntent(rawPhrase, userCoords);
+    final hazardId = 'gemini_${DateTime.now().millisecondsSinceEpoch.toRadixString(16)}';
+    final hazard = HazardModel(
+      id: hazardId,
+      hazardId: hazardId,
+      reportedBy: 'usr_gemini_voice',
+      reporterName: 'Gemini Crisis AI',
+      category: geminiAnalysis.category,
+      coordinates: userCoords,
+      geohash: 'tc3p18u',
+      ward: 'Ward 12 - Disaster Zone',
+      description: geminiAnalysis.description,
+      mediaUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP...',
+      status: geminiAnalysis.isEmergency ? 'AREA_ALERT' : 'PUBLISHED',
+      dangerRadiusMeters: geminiAnalysis.dangerRadiusMeters,
+      verificationCount: 2,
+      aiAnalysis: AiAnalysisResult(
+        imageConfidence: 0.96,
+        hazardDetected: geminiAnalysis.category,
+        isAuthentic: true,
+        locationMatch: true,
+        weatherSupport: true,
+        clusterCount: 1,
+        urgencyScore: geminiAnalysis.urgencyScore,
+        assignedStatus: geminiAnalysis.isEmergency ? 'AREA_ALERT' : 'PUBLISHED',
+        reasoning: 'Interpreted via Gemini multimodal crisis reasoning.',
+      ),
+      createdAt: DateTime.now(),
+    );
+
+    unawaited(FirebaseHazardService.submitHazardReport(hazard));
+
     return VoiceCommandResult(
       transcript: rawPhrase,
-      responseMessage: 'Falcon AI listening. Try: "Hey Falcon, I am in danger, report the issue!" or "Hey Falcon, severe flood here!"',
+      responseMessage: geminiAnalysis.spokenResponse,
+      isEmergency: geminiAnalysis.isEmergency,
+      generatedHazard: hazard,
+      targetTabIndex: geminiAnalysis.targetTabIndex,
     );
   }
 }

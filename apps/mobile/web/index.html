@@ -81,6 +81,46 @@
           console.warn('SpeechRecognition initialization failed:', e);
           return false;
         }
+      },
+      _alarmAudioCtx: null,
+      _alarmInterval: null,
+      playAlarm: function() {
+        try {
+          if (this._alarmInterval) return;
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          this._alarmAudioCtx = new AudioContext();
+          const ctx = this._alarmAudioCtx;
+          let toggle = false;
+          this._alarmInterval = setInterval(function() {
+            if (!ctx || ctx.state === 'closed') return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.value = toggle ? 1200 : 800;
+            toggle = !toggle;
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+          }, 400);
+        } catch (e) {
+          console.warn('Alarm audio error:', e);
+        }
+      },
+      stopAlarm: function() {
+        try {
+          if (this._alarmInterval) {
+            clearInterval(this._alarmInterval);
+            this._alarmInterval = null;
+          }
+          if (this._alarmAudioCtx) {
+            this._alarmAudioCtx.close();
+            this._alarmAudioCtx = null;
+          }
+        } catch (e) {}
       }
     };
   </script>

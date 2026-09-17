@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/models/hazard_model.dart';
+import '../../../../core/services/falcon_speech_bridge.dart';
 
 class EmergencyStrobeModal extends StatefulWidget {
   final GeoCoordinates coordinates;
@@ -26,6 +27,9 @@ class _EmergencyStrobeModalState extends State<EmergencyStrobeModal> {
   @override
   void initState() {
     super.initState();
+    // Start audible acoustic emergency alarm together with optical strobe
+    FalconSpeechBridge.playAlarm();
+
     // 3.5 Hz flash rate for high optical visibility
     _strobeTimer = Timer.periodic(const Duration(milliseconds: 280), (timer) {
       if (!mounted) return;
@@ -37,6 +41,7 @@ class _EmergencyStrobeModalState extends State<EmergencyStrobeModal> {
 
   @override
   void dispose() {
+    FalconSpeechBridge.stopAlarm();
     _strobeTimer?.cancel();
     super.dispose();
   }

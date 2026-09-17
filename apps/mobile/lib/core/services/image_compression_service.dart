@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -20,8 +22,9 @@ class ImageCompressionService {
 
   /// Universal image builder that seamlessly renders:
   /// - Base64 Data URIs (stored directly in Firestore database)
-  /// - HTTP / HTTPS remote URLs
-  /// - Asset paths or fallback placeholders
+  /// - Local device file paths (captured via camera / phone storage)
+  /// - Embedded local assets (assets/images/*.png)
+  /// - HTTP / HTTPS remote URLs with offline fallback
   static Widget buildEvidenceWidget(
     String mediaUrl, {
     BoxFit fit = BoxFit.cover,
@@ -45,6 +48,31 @@ class ImageCompressionService {
         debugPrint('Base64 decode error: $e');
         return _buildErrorPlaceholder(width, height);
       }
+    }
+
+    if (mediaUrl.startsWith('assets/')) {
+      return Image.asset(
+        mediaUrl,
+        fit: fit,
+        width: width,
+        height: height,
+        errorBuilder: (context, error, stackTrace) => _buildErrorPlaceholder(width, height),
+      );
+    }
+
+    if (!kIsWeb && (mediaUrl.startsWith('/') || mediaUrl.contains(':\\') || mediaUrl.contains('data/user'))) {
+      try {
+        final file = File(mediaUrl);
+        if (file.existsSync()) {
+          return Image.file(
+            file,
+            fit: fit,
+            width: width,
+            height: height,
+            errorBuilder: (context, error, stackTrace) => _buildErrorPlaceholder(width, height),
+          );
+        }
+      } catch (_) {}
     }
 
     if (mediaUrl.startsWith('http://') || mediaUrl.startsWith('https://')) {
@@ -79,16 +107,21 @@ class ImageCompressionService {
     return Container(
       width: width,
       height: height,
-      color: const Color(0xFF1E1E1E),
+      color: const Color(0xFF1A1A1E),
       child: const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.broken_image_outlined, color: Colors.white38, size: 24),
-            SizedBox(height: 4),
+            Icon(Icons.shield_outlined, color: Color(0xFF2563EB), size: 28),
+            SizedBox(height: 6),
             Text(
-              'Evidence Image',
-              style: TextStyle(color: Colors.white38, fontSize: 10),
+              'DisasterShield Evidence',
+              style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 2),
+            Text(
+              'Local Device Telemetry',
+              style: TextStyle(color: Colors.white38, fontSize: 9),
             ),
           ],
         ),
@@ -96,27 +129,27 @@ class ImageCompressionService {
     );
   }
 
-  /// Preset photographic evidence for instant 1-tap testing
+  /// Preset photographic evidence stored locally on device for zero-network resilience
   static final List<Map<String, String>> evidencePresets = [
     {
       'title': 'High Flood Inundation',
       'category': 'SEVERE_FLOOD',
-      'url': 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800',
+      'url': 'assets/images/flood.png',
     },
     {
       'title': 'Sparking Downed Line',
       'category': 'POWER_HAZARD',
-      'url': 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=800',
+      'url': 'assets/images/power_hazard.png',
     },
     {
       'title': 'Highway Landslide',
       'category': 'LANDSLIDE',
-      'url': 'https://images.unsplash.com/photo-1516214104703-d870798883c5?w=800',
+      'url': 'assets/images/landslide.png',
     },
     {
       'title': 'Fallen Oak Tree on Road',
       'category': 'FALLEN_TREE',
-      'url': 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800',
+      'url': 'assets/images/fallen_tree.png',
     },
   ];
 }

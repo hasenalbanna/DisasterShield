@@ -8,8 +8,8 @@ import '../../../../core/services/falcon_speech_bridge.dart';
 class FalconVoiceModal extends ConsumerStatefulWidget {
   const FalconVoiceModal({super.key});
 
-  static void show(BuildContext context) {
-    showModalBottomSheet(
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -26,10 +26,10 @@ class _FalconVoiceModalState extends ConsumerState<FalconVoiceModal>
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
-  String _currentTranscript = 'Tap mic or say "Hey Falcon..."';
-  String _aiResponse = 'Speak your emergency command or select a quick voice trigger below.';
+  String _currentTranscript = 'Listening... Say your emergency report';
+  String _aiResponse = 'How can I help you today?';
   bool _isProcessing = false;
-  bool _isListening = false;
+  bool _isListening = true;
 
   @override
   void initState() {
@@ -43,9 +43,14 @@ class _FalconVoiceModalState extends ConsumerState<FalconVoiceModal>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // Auto-start listening on modal open
+    // Vocally speak "How can I help you today?" upon rising and listen for user report
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startVoiceListening();
+      FalconSpeechBridge.speak('How can I help you today?');
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        if (mounted) {
+          _startVoiceListening();
+        }
+      });
     });
   }
 
@@ -75,6 +80,7 @@ class _FalconVoiceModalState extends ConsumerState<FalconVoiceModal>
 
   @override
   void dispose() {
+    FalconSpeechBridge.stopListening();
     _pulseController.dispose();
     super.dispose();
   }
@@ -105,6 +111,9 @@ class _FalconVoiceModalState extends ConsumerState<FalconVoiceModal>
     if (result.generatedHazard != null) {
       ref.read(hazardListProvider.notifier).addHazard(result.generatedHazard!);
       ref.read(mapFocusCoordinateProvider.notifier).setCoordinate(result.generatedHazard!.coordinates);
+
+      // Trigger piercing high-frequency disaster alarm beep to alert others in the area!
+      FalconSpeechBridge.playAlarm();
     }
 
     // If a target tab is specified, switch after a brief pause so user hears/sees confirmation
@@ -116,15 +125,25 @@ class _FalconVoiceModalState extends ConsumerState<FalconVoiceModal>
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: result.isEmergency ? const Color(0xFFDC2626) : Colors.black87,
+          duration: const Duration(seconds: 8),
+          backgroundColor: const Color(0xFFDC2626),
+          action: SnackBarAction(
+            label: 'SILENCE ALARM',
+            textColor: Colors.white,
+            onPressed: () {
+              FalconSpeechBridge.stopAlarm();
+            },
+          ),
           content: Row(
             children: [
-              Icon(result.isEmergency ? Icons.warning : Icons.check_circle, color: Colors.white, size: 18),
+              const Icon(Icons.campaign, color: Colors.white, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  result.isEmergency ? '🚨 VOICE SOS PINNED TO RADAR MAP' : 'Map updated via Falcon Voice AI',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  result.isEmergency
+                      ? '🚨 DISASTER ALARM SOUNDING (HIGH FREQUENCY WARNING)'
+                      : '🚨 HAZARD REPORTED • HIGH-FREQUENCY ALERT BEEPING',
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12),
                 ),
               ),
             ],

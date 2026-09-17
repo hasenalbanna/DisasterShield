@@ -138,7 +138,7 @@ class _IncidentReporterScreenState extends ConsumerState<IncidentReporterScreen>
 
     final effectiveMedia = _encodedImageBase64 ??
         _selectedPresetUrl ??
-        (_capturedImage != null ? _capturedImage!.path : 'https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800');
+        (_capturedImage != null ? _capturedImage!.path : 'assets/images/flood.png');
 
     final hazard = HazardModel(
       id: hazardId,

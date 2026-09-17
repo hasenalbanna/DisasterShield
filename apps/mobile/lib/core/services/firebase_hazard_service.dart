@@ -85,4 +85,25 @@ class FirebaseHazardService {
       return false;
     }
   }
+
+  /// Crowdsourced verification / confirmation by nearby citizens
+  static Future<void> verifyHazard(String hazardId, bool isConfirmed) async {
+    try {
+      final docRef = _firestore.collection(_hazardsCollection).doc(hazardId);
+      if (isConfirmed) {
+        await docRef.update({
+          'verificationCount': FieldValue.increment(1),
+          'status': 'PUBLISHED',
+          'lastVerifiedAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await docRef.update({
+          'rejectionCount': FieldValue.increment(1),
+        });
+      }
+      debugPrint('Crowdsourced verification synced to Firestore for $hazardId');
+    } catch (e) {
+      debugPrint('Failed to sync verification to Firestore: $e');
+    }
+  }
 }

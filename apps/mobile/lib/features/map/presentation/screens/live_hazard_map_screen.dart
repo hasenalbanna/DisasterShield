@@ -8,6 +8,8 @@ import '../../../../core/services/location_service.dart';
 import '../../../../core/services/image_compression_service.dart';
 import '../../../voice_sos/presentation/widgets/falcon_voice_modal.dart';
 import '../widgets/live_weather_card.dart';
+import '../widgets/flood_depth_finder_modal.dart';
+import '../../../../core/services/firebase_hazard_service.dart';
 
 class LiveHazardMapScreen extends ConsumerStatefulWidget {
   const LiveHazardMapScreen({super.key});
@@ -22,6 +24,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
   double _selectedRadiusKm = 5.0;
   bool _isTickerVisible = true;
   bool _isMapFullScreen = false;
+  bool _hasDismissedVerification = false;
 
   void _toggleRadius() {
     setState(() {
@@ -92,6 +95,12 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
               // 1. Proximity Alert Ticker (if present)
               if (_isTickerVisible && closestHazard != null) ...[
                 _buildAlertTicker(closestHazard, closestDistanceMeters, isDark),
+                const SizedBox(height: 12),
+              ],
+
+              // 1b. Crowdsourced Neighbor Verification Prompt (if nearby active unconfirmed hazard)
+              if (!_hasDismissedVerification && closestHazard != null && closestDistanceMeters <= 1500) ...[
+                _buildNeighborVerificationCard(closestHazard, closestDistanceMeters, isDark),
                 const SizedBox(height: 12),
               ],
 
@@ -346,6 +355,26 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   size: 18,
                 ),
               ),
+            ),
+
+            // Active Peer / Relative Markers
+            Marker(
+              point: LatLng(userCoords.latitude + 0.0035, userCoords.longitude - 0.0028),
+              width: 90,
+              height: 42,
+              child: _buildPeerMarker('Sarah (Sister)', isFamily: true, isDark: Theme.of(context).brightness == Brightness.dark),
+            ),
+            Marker(
+              point: LatLng(userCoords.latitude - 0.0042, userCoords.longitude + 0.0031),
+              width: 90,
+              height: 42,
+              child: _buildPeerMarker('Dad (Father)', isFamily: true, isDark: Theme.of(context).brightness == Brightness.dark),
+            ),
+            Marker(
+              point: LatLng(userCoords.latitude + 0.0021, userCoords.longitude + 0.0045),
+              width: 92,
+              height: 42,
+              child: _buildPeerMarker('Kamal (Warden)', isFamily: false, isDark: Theme.of(context).brightness == Brightness.dark),
             ),
 
             // Active Hazard Markers
@@ -743,15 +772,145 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
     );
   }
 
+  Widget _buildPeerMarker(String name, {required bool isFamily, required bool isDark}) {
+    final color = isFamily ? const Color(0xFF059669) : const Color(0xFF2563EB);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF161618) : Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color, width: 1.2),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isFamily ? Icons.favorite : Icons.shield, size: 8, color: color),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  name,
+                  style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Icon(Icons.location_on, size: 16, color: color),
+      ],
+    );
+  }
+
+  Widget _buildNeighborVerificationCard(HazardModel hazard, double distanceMeters, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF16161A) : const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD97706), width: 1.2),
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFD97706),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.rate_review, color: Colors.white, size: 14),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'CROWDSOURCED CITIZEN VERIFICATION',
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFFB45309)),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 16),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () => setState(() => _hasDismissedVerification = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Hazard reported ~${distanceMeters.toInt()}m away: ${hazard.category.replaceAll('_', ' ')} (${hazard.ward}). Can you confirm this situation?',
+            style: TextStyle(fontSize: 11, height: 1.3, color: isDark ? Colors.white70 : Colors.black87),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF059669),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.thumb_up, size: 14),
+                  label: const Text('Confirm (YES)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  onPressed: () {
+                    ref.read(hazardListProvider.notifier).verifyHazard(hazard.hazardId);
+                    FirebaseHazardService.verifyHazard(hazard.hazardId, true);
+                    setState(() => _hasDismissedVerification = true);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Color(0xFF059669),
+                        content: Text('Crowdsourced verification confirmed! Synced to Web Admin Command Center.'),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    side: const BorderSide(color: Color(0xFFDC2626)),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  icon: const Icon(Icons.thumb_down, size: 14),
+                  label: const Text('False Alarm (NO)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  onPressed: () {
+                    FirebaseHazardService.verifyHazard(hazard.hazardId, false);
+                    setState(() => _hasDismissedVerification = true);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Reported as false alarm. Municipal triage team notified.')),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildQuickTacticalGrid(BuildContext context, bool isDark) {
     return Row(
       children: [
+        // Falcon AI Voice Control
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => FalconVoiceModal.show(context),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF111114) : Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -783,14 +942,13 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
           ),
         ),
         const SizedBox(width: 10),
+        // Flood Depth Finder
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () {
-              ref.read(bottomNavIndexProvider.notifier).setIndex(2);
-            },
+            onTap: () => FloodDepthFinderModal.show(context),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF111114) : Colors.white,
                 borderRadius: BorderRadius.circular(12),
@@ -801,18 +959,18 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                      color: const Color(0xFF0284C7).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.bolt, color: Color(0xFF2563EB), size: 18),
+                    child: const Icon(Icons.waves, color: Color(0xFF0284C7), size: 18),
                   ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('SOS Strobe', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                        Text('Distress Beacon', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        Text('Flood Depth', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        Text('Soil Gauge', style: TextStyle(fontSize: 10, color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -857,7 +1015,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
               ),
             ),
 
-            // Quick Voice and GPS FABs
+            // Quick Voice, Flood Depth and GPS FABs
             Row(
               children: [
                 FloatingActionButton.small(
@@ -868,6 +1026,16 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   tooltip: 'Hey Falcon Voice AI',
                   onPressed: () => FalconVoiceModal.show(context),
                   child: const Icon(Icons.mic, size: 18),
+                ),
+                const SizedBox(width: 8),
+                FloatingActionButton.small(
+                  heroTag: 'fab_flood_depth_map',
+                  backgroundColor: const Color(0xFF0284C7),
+                  foregroundColor: Colors.white,
+                  elevation: 3,
+                  tooltip: 'Flood Depth Gauge',
+                  onPressed: () => FloodDepthFinderModal.show(context),
+                  child: const Icon(Icons.waves, size: 18),
                 ),
                 const SizedBox(width: 8),
                 FloatingActionButton.small(

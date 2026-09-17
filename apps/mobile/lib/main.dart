@@ -14,6 +14,7 @@ import 'features/auth/presentation/screens/login_screen.dart';
 import 'core/services/auth_service.dart';
 import 'core/models/user_profile_model.dart';
 import 'core/widgets/floating_glass_nav_bar.dart';
+import 'core/services/falcon_speech_bridge.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +54,8 @@ class MainNavigationShell extends ConsumerStatefulWidget {
 }
 
 class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
+  bool _isModalOpen = false;
+
   final List<Widget> _screens = const [
     LiveHazardMapScreen(),
     IncidentReporterScreen(),
@@ -60,6 +63,55 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
     CaseTrackerScreen(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startPassiveWakeWordListener();
+    });
+  }
+
+  void _startPassiveWakeWordListener() {
+    if (!FalconSpeechBridge.isSupported) return;
+    try {
+      FalconSpeechBridge.listen(
+        onResult: (phrase) {
+          final lower = phrase.toLowerCase();
+          if (lower.contains('falcon') ||
+              lower.contains('hey falcon') ||
+              lower.contains('wake up') ||
+              lower.contains('emergency') ||
+              lower.contains('sos') ||
+              lower.contains('danger')) {
+            if (!_isModalOpen && mounted) {
+              _openFalconModal();
+            }
+          }
+        },
+        onError: (_) {
+          // Gracefully restart passive wake-word listener if timeout occurs
+          if (!_isModalOpen && mounted) {
+            Future.delayed(const Duration(seconds: 4), () {
+              if (!_isModalOpen && mounted) {
+                _startPassiveWakeWordListener();
+              }
+            });
+          }
+        },
+      );
+    } catch (_) {}
+  }
+
+  void _openFalconModal() {
+    _isModalOpen = true;
+    FalconVoiceModal.show(context).then((_) {
+      _isModalOpen = false;
+      if (mounted) {
+        _startPassiveWakeWordListener();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +146,7 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
         actions: [
           InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () => FalconVoiceModal.show(context),
+            onTap: _openFalconModal,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
