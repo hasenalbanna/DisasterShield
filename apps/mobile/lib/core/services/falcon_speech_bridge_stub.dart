@@ -93,4 +93,22 @@ class FalconSpeechBridge {
       return false;
     }
   }
+
+  static Future<void> setTorch(bool enable) async {
+    try {
+      await _channel.invokeMethod('setTorch', {'enable': enable});
+    } catch (_) {}
+  }
+
+  static Future<void> playK9Whistle() async {
+    try {
+      await _channel.invokeMethod('playK9Whistle');
+    } catch (_) {}
+  }
+
+  static Future<void> stopK9Whistle() async {
+    try {
+      await _channel.invokeMethod('stopK9Whistle');
+    } catch (_) {}
+  }
 }

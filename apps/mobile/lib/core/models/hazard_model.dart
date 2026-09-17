@@ -91,6 +91,7 @@ class HazardModel {
   final String? assignedCrewId;
   final double dangerRadiusMeters;
   final int verificationCount;
+  final int peopleAtRiskCount;
   final DateTime createdAt;
 
   const HazardModel({
@@ -110,6 +111,7 @@ class HazardModel {
     this.assignedCrewId,
     this.dangerRadiusMeters = 150.0,
     this.verificationCount = 1,
+    this.peopleAtRiskCount = 18,
     required this.createdAt,
   });
 
@@ -130,6 +132,7 @@ class HazardModel {
     String? assignedCrewId,
     double? dangerRadiusMeters,
     int? verificationCount,
+    int? peopleAtRiskCount,
     DateTime? createdAt,
   }) {
     return HazardModel(
@@ -149,6 +152,7 @@ class HazardModel {
       assignedCrewId: assignedCrewId ?? this.assignedCrewId,
       dangerRadiusMeters: dangerRadiusMeters ?? this.dangerRadiusMeters,
       verificationCount: verificationCount ?? this.verificationCount,
+      peopleAtRiskCount: peopleAtRiskCount ?? this.peopleAtRiskCount,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -170,6 +174,7 @@ class HazardModel {
     'assignedCrewId': assignedCrewId,
     'dangerRadiusMeters': dangerRadiusMeters,
     'verificationCount': verificationCount,
+    'peopleAtRiskCount': peopleAtRiskCount,
     'createdAt': createdAt.toIso8601String(),
   };
 
@@ -192,6 +197,7 @@ class HazardModel {
     assignedCrewId: json['assignedCrewId'] as String?,
     dangerRadiusMeters: (json['dangerRadiusMeters'] as num?)?.toDouble() ?? 150.0,
     verificationCount: (json['verificationCount'] as num?)?.toInt() ?? 1,
+    peopleAtRiskCount: (json['peopleAtRiskCount'] as num?)?.toInt() ?? 18,
     createdAt: json['createdAt'] != null
         ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now()
         : DateTime.now(),

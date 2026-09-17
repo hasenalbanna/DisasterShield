@@ -32,6 +32,7 @@ class _IncidentReporterScreenState extends ConsumerState<IncidentReporterScreen>
   bool _useCustomPinLocation = false;
   LatLng? _selectedPinLocation;
   double _dangerRadiusMeters = 200.0;
+  int _peopleAtRiskCount = 18;
 
   bool _isRecordingVoice = false;
   bool _hasVoiceNote = false;
@@ -154,6 +155,7 @@ class _IncidentReporterScreenState extends ConsumerState<IncidentReporterScreen>
       audioMemoUrl: _hasVoiceNote ? 'memo_$hazardId.m4a' : null,
       status: urgency >= 8.0 ? 'AREA_ALERT' : 'PUBLISHED',
       dangerRadiusMeters: _dangerRadiusMeters,
+      peopleAtRiskCount: _peopleAtRiskCount,
       verificationCount: 1,
       aiAnalysis: AiAnalysisResult(
         imageConfidence: 0.93,
@@ -433,7 +435,8 @@ class _IncidentReporterScreenState extends ConsumerState<IncidentReporterScreen>
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 140),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -812,6 +815,56 @@ class _IncidentReporterScreenState extends ConsumerState<IncidentReporterScreen>
                     onChanged: (val) {
                       setState(() {
                         _dangerRadiusMeters = val;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  // Estimated People in Danger Zone (Citizen Report)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.people_alt_rounded, size: 16, color: Color(0xFFDC2626)),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Estimated People in Zone',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white70 : Colors.black87,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDC2626).withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFDC2626).withOpacity(0.3)),
+                        ),
+                        child: Text(
+                          '👥 $_peopleAtRiskCount citizens',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFFDC2626),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: _peopleAtRiskCount.toDouble(),
+                    min: 1.0,
+                    max: 100.0,
+                    divisions: 99,
+                    activeColor: const Color(0xFFDC2626),
+                    inactiveColor: isDark ? const Color(0xFF2B2B2B) : const Color(0xFFE5E7EB),
+                    onChanged: (val) {
+                      setState(() {
+                        _peopleAtRiskCount = val.toInt();
                       });
                     },
                   ),

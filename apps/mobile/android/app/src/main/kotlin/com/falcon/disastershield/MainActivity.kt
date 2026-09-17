@@ -15,6 +15,9 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import android.hardware.camera2.CameraManager
+import android.media.AudioFormat
+import android.media.AudioTrack
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -130,6 +133,19 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                     } catch (e: Exception) {
                         result.error("DIALER_ERROR", "Could not launch dialer: ${e.message}", null)
                     }
+                }
+                "setTorch" -> {
+                    val enable = call.argument<Boolean>("enable") ?: false
+                    setTorch(enable)
+                    result.success(true)
+                }
+                "playK9Whistle" -> {
+                    playK9Whistle()
+                    result.success(true)
+                }
+                "stopK9Whistle" -> {
+                    stopK9Whistle()
+                    result.success(true)
                 }
                 else -> result.notImplemented()
             }
@@ -271,6 +287,62 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
         } catch (e: Exception) {
             // Ignore release error
         }
+    }
+
+    private var isK9WhistlePlaying = false
+    private var k9AudioTrack: AudioTrack? = null
+
+    private fun setTorch(enable: Boolean) {
+        try {
+            val cameraManager = getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+            val cameraId = cameraManager?.cameraIdList?.firstOrNull()
+            if (cameraId != null) {
+                cameraManager.setTorchMode(cameraId, enable)
+            }
+        } catch (e: Exception) {}
+    }
+
+    private fun playK9Whistle() {
+        if (isK9WhistlePlaying) return
+        isK9WhistlePlaying = true
+        Thread {
+            try {
+                val sampleRate = 44100
+                val freq = 16000.0 // 16 kHz High-Frequency Search Dog Whistle
+                val count = (sampleRate / 2).toInt()
+                val samples = ShortArray(count)
+                for (i in 0 until count) {
+                    val angle = 2.0 * Math.PI * i / (sampleRate / freq)
+                    samples[i] = (Math.sin(angle) * Short.MAX_VALUE).toInt().toShort()
+                }
+                val bufferSize = AudioTrack.getMinBufferSize(
+                    sampleRate,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT
+                )
+                k9AudioTrack = AudioTrack(
+                    AudioManager.STREAM_ALARM,
+                    sampleRate,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    bufferSize.coerceAtLeast(samples.size * 2),
+                    AudioTrack.MODE_STREAM
+                )
+                k9AudioTrack?.play()
+                while (isK9WhistlePlaying) {
+                    k9AudioTrack?.write(samples, 0, samples.size)
+                }
+            } catch (e: Exception) {}
+        }.start()
+    }
+
+    private fun stopK9Whistle() {
+        isK9WhistlePlaying = false
+        try {
+            k9AudioTrack?.stop()
+            k9AudioTrack?.release()
+            k9AudioTrack = null
+        } catch (e: Exception) {}
     }
 
     override fun onDestroy() {

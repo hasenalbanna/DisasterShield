@@ -137,6 +137,8 @@ const initialHazards: HazardDocument[] = [
     geohash: 'tc3p12x',
     ward: 'Highland Ridge Way',
     mediaUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80',
+    peopleAtRiskCount: 6,
+    affectedRadiusMeters: 120,
     aiAnalysis: {
       imageConfidence: 0.62,
       hazardDetected: 'FALLEN_BRANCH',
@@ -152,10 +154,72 @@ const initialHazards: HazardDocument[] = [
     createdAt: new Date(Date.now() - 25 * 60000).toISOString(),
     updatedAt: new Date().toISOString(),
   },
+  {
+    id: 'hz_5521908ef',
+    hazardId: 'hz_5521908ef',
+    reportedBy: 'usr_8829103ee',
+    reporterName: 'Warden Kamal Bandara',
+    reporterTrustScore: 99,
+    category: 'LANDSLIDE',
+    coordinates: { latitude: 6.9180, longitude: 79.8730 },
+    geohash: 'tc3p15z',
+    ward: 'Highland Slope Pass KM 3',
+    mediaUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=800&q=80',
+    peopleAtRiskCount: 26,
+    affectedRadiusMeters: 300,
+    isRedZone: true,
+    k9SearchTeamAssigned: 'K9 Search Unit Alpha',
+    aiAnalysis: {
+      imageConfidence: 0.96,
+      hazardDetected: 'LANDSLIDE_EARTH_COLLAPSE',
+      isAuthentic: true,
+      locationMatch: true,
+      weatherSupport: true,
+      clusterCount: 7,
+      urgencyScore: 9.3,
+      assignedStatus: 'AREA_ALERT',
+      reasoning: 'Slope shear failure on arterial pass. 26 residents cut off. K9 search dog deployed.',
+    },
+    status: 'AREA_ALERT',
+    createdAt: new Date(Date.now() - 4 * 60000).toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'hz_4419201bc',
+    hazardId: 'hz_4419201bc',
+    reportedBy: 'usr_2281902aa',
+    reporterName: 'Field Scout Sarah',
+    reporterTrustScore: 96,
+    category: 'SEVERE_FLOOD',
+    coordinates: { latitude: 6.9380, longitude: 79.8520 },
+    geohash: 'tc3p17x',
+    ward: 'Canal Spillway Zone 9',
+    mediaUrl: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=800&q=80',
+    peopleAtRiskCount: 45,
+    affectedRadiusMeters: 550,
+    isFloodZone: true,
+    meshBeaconActive: true,
+    aiAnalysis: {
+      imageConfidence: 0.91,
+      hazardDetected: 'SEVERE_CANAL_OVERFLOW',
+      isAuthentic: true,
+      locationMatch: true,
+      weatherSupport: true,
+      clusterCount: 8,
+      urgencyScore: 9.0,
+      assignedStatus: 'AREA_ALERT',
+      reasoning: 'Spillway crest exceeded by 1.2m. 45 persons sheltering in multi-story community center.',
+    },
+    status: 'AREA_ALERT',
+    createdAt: new Date(Date.now() - 12 * 60000).toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
 ];
 
 export function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return (localStorage.getItem('ds_admin_theme') as 'light' | 'dark') || 'dark';
+  });
   const [hazards, setHazards] = useState<HazardDocument[]>(initialHazards);
   const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'triage' | 'ai' | 'relief' | 'tickets' | 'radar' | 'analytics' | 'admins' | 'users' | 'logs'>('overview');
   const [selectedFilter, setSelectedFilter] = useState<string>('ALL');
@@ -167,8 +231,9 @@ export function App() {
   const [isDispatchModalOpen, setIsDispatchModalOpen] = useState(false);
   const [targetDispatchHazard, setTargetDispatchHazard] = useState<HazardDocument | null>(null);
 
-  // Sync theme attribute to document element
+  // Sync theme attribute to document element and localStorage
   useEffect(() => {
+    localStorage.setItem('ds_admin_theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
@@ -476,11 +541,11 @@ export function App() {
           {/* ── TAB 1: OVERVIEW ──────────────────────── */}
           {activeTab === 'overview' && (
             <div>
-              {/* 4 Stat Cards */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '16px', marginBottom: '28px' }}>
+              {/* 5 Crisis Stat Cards connected to Mobile App Data */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: '14px', marginBottom: '24px' }}>
 
                 <div className="stat-card animate-fade-up">
-                  <div className="stat-icon" style={{ background: 'rgba(239,68,68,0.1)' }}>
+                  <div className="stat-icon" style={{ background: 'rgba(239,68,68,0.15)' }}>
                     <AlertTriangle style={{ width: '18px', height: '18px', color: '#EF4444' }} />
                   </div>
                   <div className="stat-label">Active Hazards</div>
@@ -489,7 +554,38 @@ export function App() {
                 </div>
 
                 <div className="stat-card animate-fade-up anim-delay-1">
-                  <div className="stat-icon" style={{ background: 'rgba(91,139,255,0.1)' }}>
+                  <div className="stat-icon" style={{ background: 'rgba(239,68,68,0.15)' }}>
+                    <Users style={{ width: '18px', height: '18px', color: '#DC2626' }} />
+                  </div>
+                  <div className="stat-label">People At Risk</div>
+                  <div className="stat-value" style={{ color: '#DC2626' }}>
+                    {hazards.reduce((acc, h) => acc + (h.peopleAtRiskCount || 15), 0)}
+                  </div>
+                  <div className="stat-sub">Across 5 Danger Perimeters</div>
+                </div>
+
+                <div className="stat-card animate-fade-up anim-delay-2">
+                  <div className="stat-icon" style={{ background: 'rgba(2,132,199,0.15)' }}>
+                    <Droplets style={{ width: '18px', height: '18px', color: '#0284C7' }} />
+                  </div>
+                  <div className="stat-label">Red &amp; Flood Sectors</div>
+                  <div className="stat-value" style={{ color: '#0284C7' }}>
+                    3 Red • 2 Flood
+                  </div>
+                  <div className="stat-sub">Water blue &amp; red zones</div>
+                </div>
+
+                <div className="stat-card animate-fade-up anim-delay-3">
+                  <div className="stat-icon" style={{ background: 'rgba(16,185,129,0.15)' }}>
+                    <Users style={{ width: '18px', height: '18px', color: '#10B981' }} />
+                  </div>
+                  <div className="stat-label">Active Field Units</div>
+                  <div className="stat-value" style={{ color: '#10B981' }}>18 / 24</div>
+                  <div className="stat-sub">+ K9 Unit Alpha active</div>
+                </div>
+
+                <div className="stat-card animate-fade-up anim-delay-4">
+                  <div className="stat-icon" style={{ background: 'rgba(91,139,255,0.15)' }}>
                     <Cpu style={{ width: '18px', height: '18px', color: 'var(--accent)' }} />
                   </div>
                   <div className="stat-label">AI Confidence Avg</div>
@@ -499,26 +595,6 @@ export function App() {
                       : '92.4%'}
                   </div>
                   <div className="stat-sub">EXIF &amp; DBSCAN verified</div>
-                </div>
-
-                <div className="stat-card animate-fade-up anim-delay-2">
-                  <div className="stat-icon" style={{ background: 'rgba(16,185,129,0.1)' }}>
-                    <Users style={{ width: '18px', height: '18px', color: '#10B981' }} />
-                  </div>
-                  <div className="stat-label">Active Field Crews</div>
-                  <div className="stat-value" style={{ color: '#10B981' }}>18 / 24</div>
-                  <div className="stat-sub">6 standby units</div>
-                </div>
-
-                <div className="stat-card animate-fade-up anim-delay-3">
-                  <div className="stat-icon" style={{ background: 'rgba(245,158,11,0.1)' }}>
-                    <FileText style={{ width: '18px', height: '18px', color: '#F59E0B' }} />
-                  </div>
-                  <div className="stat-label">Council Tickets</div>
-                  <div className="stat-value" style={{ color: '#F59E0B' }}>
-                    {hazards.filter(h => h.status === 'COUNCIL_TICKET').length}
-                  </div>
-                  <div className="stat-sub">Auto-routed</div>
                 </div>
               </div>
 
@@ -609,6 +685,26 @@ export function App() {
                             <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{h.hazardId}</span>
                             {h.reporterName && (
                               <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>• {h.reporterName}</span>
+                            )}
+                            {(h.isFloodZone || h.category === 'SEVERE_FLOOD') && (
+                              <span style={{ fontSize: '10px', background: 'rgba(2,132,199,0.15)', color: '#0284C7', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                🌊 Flood Area • 👥 {h.peopleAtRiskCount || 38}
+                              </span>
+                            )}
+                            {(h.isRedZone || h.category === 'POWER_HAZARD' || h.category === 'BLOCKED_ROAD' || h.category === 'LANDSLIDE') && (
+                              <span style={{ fontSize: '10px', background: 'rgba(220,38,38,0.15)', color: '#DC2626', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                ⚠️ Red Zone • 👥 {h.peopleAtRiskCount || 22}
+                              </span>
+                            )}
+                            {h.morseSignalDetected && (
+                              <span style={{ fontSize: '10px', background: 'rgba(245,158,11,0.15)', color: '#F59E0B', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                ⚡ Morse SOS
+                              </span>
+                            )}
+                            {h.k9SearchTeamAssigned && (
+                              <span style={{ fontSize: '10px', background: 'rgba(16,185,129,0.15)', color: '#10B981', padding: '2px 6px', borderRadius: '4px', fontWeight: 700 }}>
+                                🐕 K9 Team
+                              </span>
                             )}
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '11px', color: 'var(--text-secondary)' }}>

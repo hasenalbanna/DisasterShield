@@ -134,63 +134,132 @@ export const GeospatialCommandMap: React.FC<GeospatialCommandMapProps> = ({
     // 1. Render Heatmap circles if enabled
     if (showHeatmap) {
       hazards.forEach((hazard) => {
-        const urgency = hazard.aiAnalysis?.urgencyScore ?? 5;
-        const clusterCount = hazard.aiAnalysis?.clusterCount ?? 1;
-        const radius = Math.max(300, clusterCount * 250 + urgency * 40);
+        const isFlood = hazard.isFloodZone || hazard.category === 'SEVERE_FLOOD';
+        const isRedZone = hazard.isRedZone || hazard.category === 'POWER_HAZARD' || hazard.category === 'BLOCKED_ROAD' || hazard.category === 'LANDSLIDE';
+        const count = hazard.peopleAtRiskCount ?? (isFlood ? 38 : 22);
+        const radius = hazard.affectedRadiusMeters ?? (isFlood ? 450 : 300);
 
-        let heatColor = '#3B82F6'; // Default flood blue
-        if (hazard.category === 'POWER_HAZARD') heatColor = '#F59E0B';
-        if (hazard.status === 'AREA_ALERT' || urgency >= 8.0) heatColor = '#EF4444';
+        const zoneColor = isFlood ? '#0284C7' : isRedZone ? '#DC2626' : '#F59E0B';
+        const label = isFlood ? `🌊 Flood Area • 👥 ${count} in zone` : `⚠️ Red Zone • 👥 ${count} in zone`;
 
-        // Outer ambient heat ring
-        L.circle([hazard.coordinates.latitude, hazard.coordinates.longitude], {
+        // Perimeter Danger Zone Circle
+        const dangerCircle = L.circle([hazard.coordinates.latitude, hazard.coordinates.longitude], {
           radius: radius,
-          stroke: false,
-          fillColor: heatColor,
-          fillOpacity: theme === 'dark' ? 0.18 : 0.12,
+          color: zoneColor,
+          weight: 2.2,
+          fillColor: zoneColor,
+          fillOpacity: theme === 'dark' ? 0.28 : 0.18,
         }).addTo(heatGroup);
 
-        // Core dense heat ring
-        L.circle([hazard.coordinates.latitude, hazard.coordinates.longitude], {
-          radius: radius * 0.45,
-          stroke: false,
-          fillColor: heatColor,
-          fillOpacity: theme === 'dark' ? 0.35 : 0.25,
-        }).addTo(heatGroup);
+        dangerCircle.bindTooltip(label, {
+          permanent: false,
+          direction: 'top',
+          className: 'zone-tooltip',
+        });
       });
+
+      // Evacuation Corridor Route Layer (Safe bypass corridor)
+      L.polyline([
+        [6.9271, 79.8612],
+        [6.9310, 79.8650],
+        [6.9350, 79.8690],
+        [6.9390, 79.8730],
+      ], {
+        color: '#10B981',
+        weight: 4,
+        dashArray: '6, 6',
+      }).bindPopup('<strong>Safe Evacuation Route</strong><br/>Bypasses Flood Sector 4B and Landslide Pass to High Ground Haven.').addTo(heatGroup);
+
+      // High Ground Haven Shelter Pin
+      const havenIcon = L.divIcon({
+        className: 'haven-pin-container',
+        html: `
+          <div style="display: flex; flex-direction: column; align-items: center;">
+            <div style="background: #10B981; color: #000; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 900; white-space: nowrap; border: 1px solid white;">
+              🏫 HAVEN SHELTER (+42m)
+            </div>
+            <div style="width: 26px; height: 26px; border-radius: 50%; background: #10B981; color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; border: 2px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+              🛡️
+            </div>
+          </div>
+        `,
+        iconSize: [120, 44],
+        iconAnchor: [60, 44],
+      });
+      L.marker([6.9390, 79.8730], { icon: havenIcon })
+        .bindPopup('<strong>Central Community High School Haven</strong><br/>High Ground (+42m)<br/>Capacity: 420/600 (Healthy)<br/>Medical Triage Active')
+        .addTo(heatGroup);
+
+      // Drone Recon Aerial Surveyor
+      const droneIcon = L.divIcon({
+        className: 'drone-pin-container',
+        html: `
+          <div style="display: flex; flex-direction: column; align-items: center;">
+            <div style="background: #6366F1; color: white; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; white-space: nowrap; box-shadow: 0 0 10px #6366F1;">
+              🚁 Drone Recon Alpha (120m AGL)
+            </div>
+            <div style="width: 24px; height: 24px; border-radius: 50%; background: #0F172A; border: 2px solid #6366F1; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 2px;">
+              📡
+            </div>
+          </div>
+        `,
+        iconSize: [140, 40],
+        iconAnchor: [70, 40],
+      });
+      L.marker([6.9330, 79.8640], { icon: droneIcon })
+        .bindPopup('<strong>Autonomous Drone Recon Unit Alpha</strong><br/>Live 4K IR Thermal Stream Active<br/>Altitude: 120m • Battery: 78%<br/>Patrolling Riverbank Sector 4B')
+        .addTo(heatGroup);
     }
 
-    // 2. Render Hazard Pins
+    // 2. Render Hazard Pins with Citizen Count Badges
     hazards.forEach((h) => {
       const isCritical = (h.aiAnalysis?.urgencyScore ?? 0) >= 7.5 || h.status === 'AREA_ALERT';
       const isSelected = selectedHazard?.hazardId === h.hazardId;
       const isDark = theme === 'dark';
+      const isFlood = h.isFloodZone || h.category === 'SEVERE_FLOOD';
+      const count = h.peopleAtRiskCount ?? (isFlood ? 38 : 22);
 
-      const pinBg = isCritical ? '#DC2626' : isDark ? '#FFFFFF' : '#000000';
-      const pinText = isCritical ? '#FFFFFF' : isDark ? '#000000' : '#FFFFFF';
+      const pinBg = isFlood ? '#0284C7' : isCritical ? '#DC2626' : isDark ? '#FFFFFF' : '#000000';
+      const pinText = isCritical || isFlood ? '#FFFFFF' : isDark ? '#000000' : '#FFFFFF';
       const pulseRing = isCritical ? `<div class="radar-pulse-ring"></div>` : '';
 
       const iconHtml = `
-        <div class="custom-hazard-marker ${isSelected ? 'marker-selected' : ''}">
-          ${pulseRing}
+        <div class="custom-hazard-marker ${isSelected ? 'marker-selected' : ''}" style="display: flex; flex-direction: column; align-items: center;">
           <div style="
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background-color: ${pinBg};
-            color: ${pinText};
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: ${pinBg};
+            color: #fff;
+            padding: 2px 5px;
+            border-radius: 5px;
+            font-size: 9px;
             font-weight: 800;
-            font-size: 11px;
-            border: 2px solid ${isDark ? '#000000' : '#FFFFFF'};
-            box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-            cursor: pointer;
-            position: relative;
-            z-index: 10;
+            white-space: nowrap;
+            margin-bottom: 2px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.4);
           ">
-            ${h.category === 'SEVERE_FLOOD' ? '🌊' : h.category === 'POWER_HAZARD' ? '⚡' : h.category === 'FALLEN_TREE' ? '🌲' : '⚠️'}
+            👥 ${count} in zone
+          </div>
+          <div style="position: relative;">
+            ${pulseRing}
+            <div style="
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background-color: ${pinBg};
+              color: ${pinText};
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: 800;
+              font-size: 11px;
+              border: 2px solid ${isDark ? '#000000' : '#FFFFFF'};
+              box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+              cursor: pointer;
+              position: relative;
+              z-index: 10;
+            ">
+              ${h.category === 'SEVERE_FLOOD' ? '🌊' : h.category === 'POWER_HAZARD' ? '⚡' : h.category === 'FALLEN_TREE' ? '🌲' : '⚠️'}
+            </div>
           </div>
         </div>
       `;
@@ -199,8 +268,8 @@ export const GeospatialCommandMap: React.FC<GeospatialCommandMapProps> = ({
         icon: L.divIcon({
           className: 'hazard-pin-container',
           html: iconHtml,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
+          iconSize: [90, 52],
+          iconAnchor: [45, 42],
         }),
       });
 
@@ -211,7 +280,47 @@ export const GeospatialCommandMap: React.FC<GeospatialCommandMapProps> = ({
       marker.addTo(markersGroup);
     });
 
-    // 3. Render Standby Field Crew Pins
+    // 3. Render Citizen Live Location & Nearby Peers with Human Face Avatars
+    const citizenUserIcon = L.divIcon({
+      className: 'citizen-user-pin',
+      html: `
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div style="background: #10B981; color: white; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.3); border: 1px solid white;">
+            👤 Hasen (Live GPS)
+          </div>
+          <div style="width: 34px; height: 34px; border-radius: 50%; background: #0F172A; border: 2.5px solid #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-top: 2px; box-shadow: 0 0 14px #10B981;">
+            🧔
+          </div>
+        </div>
+      `,
+      iconSize: [110, 50],
+      iconAnchor: [55, 45],
+    });
+    L.marker([6.9271, 79.8612], { icon: citizenUserIcon })
+      .bindPopup('<strong>Hasen (Citizen Mobile App)</strong><br/>Battery: 88% • Signal: Strong<br/>Live GPS: 6.9271° N, 79.8612° E')
+      .addTo(markersGroup);
+
+    // Peer: Sarah (Sister)
+    const sarahIcon = L.divIcon({
+      className: 'peer-pin',
+      html: `
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div style="background: #2563EB; color: white; padding: 1px 5px; border-radius: 5px; font-size: 8px; font-weight: 800; white-space: nowrap;">
+            👩 Sarah (Sister)
+          </div>
+          <div style="width: 26px; height: 26px; border-radius: 50%; background: #0F172A; border: 2px solid #2563EB; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-top: 1px;">
+            👩
+          </div>
+        </div>
+      `,
+      iconSize: [80, 42],
+      iconAnchor: [40, 38],
+    });
+    L.marker([6.9306, 79.8584], { icon: sarahIcon })
+      .bindPopup('<strong>Sarah (Family Peer)</strong><br/>Status: Sheltering in Place<br/>Battery: 74%')
+      .addTo(markersGroup);
+
+    // 4. Render Standby Field Crew Pins
     if (showCrewMarkers) {
       CREW_LOCATIONS.forEach((crew) => {
         const crewIconHtml = `

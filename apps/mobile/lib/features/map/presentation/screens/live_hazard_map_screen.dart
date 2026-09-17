@@ -9,6 +9,7 @@ import '../../../../core/services/image_compression_service.dart';
 import '../../../voice_sos/presentation/widgets/falcon_voice_modal.dart';
 import '../widgets/live_weather_card.dart';
 import '../widgets/flood_depth_finder_modal.dart';
+import '../widgets/evacuation_navigator_modal.dart';
 import '../../../../core/services/firebase_hazard_service.dart';
 
 class LiveHazardMapScreen extends ConsumerStatefulWidget {
@@ -88,7 +89,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
     if (!_isMapFullScreen) {
       return Scaffold(
         body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -301,27 +302,28 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
             // User Geofence Radar Circle
             CircleMarker(
               point: userCenter,
-              color: const Color(0xFF2563EB).withValues(alpha: 0.05),
-              borderColor: const Color(0xFF2563EB).withValues(alpha: 0.3),
+              color: const Color(0xFF2563EB).withOpacity(0.06),
+              borderColor: const Color(0xFF2563EB).withOpacity(0.35),
               borderStrokeWidth: 1.5,
               useRadiusInMeter: true,
               radius: _selectedRadiusKm * 1000,
             ),
 
-            // Individual Hazard Danger Zones
+            // Individual Hazard Danger Zones (Red Zones & Flood Zones)
             ...filteredHazards.map((h) {
               final isResolved = h.status == 'RESOLVED_SAFE';
+              final isFlood = h.category == 'SEVERE_FLOOD';
               final baseColor = isResolved
                   ? const Color(0xFF059669)
-                  : (h.category == 'SEVERE_FLOOD'
-                      ? const Color(0xFF0284C7)
-                      : (h.category == 'POWER_HAZARD' ? const Color(0xFFD97706) : const Color(0xFFDC2626)));
+                  : (isFlood
+                      ? const Color(0xFF0284C7) // Water Blue
+                      : const Color(0xFFDC2626)); // Vivid Danger Red
 
               return CircleMarker(
                 point: LatLng(h.coordinates.latitude, h.coordinates.longitude),
-                color: baseColor.withValues(alpha: 0.18),
-                borderColor: baseColor.withValues(alpha: 0.8),
-                borderStrokeWidth: 1.8,
+                color: baseColor.withOpacity(isFlood ? 0.32 : 0.22),
+                borderColor: baseColor,
+                borderStrokeWidth: isFlood ? 2.5 : 2.0,
                 useRadiusInMeter: true,
                 radius: h.dangerRadiusMeters,
               );
@@ -332,61 +334,122 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
         // Hazard & User Markers Layer
         MarkerLayer(
           markers: [
-            // User Location Pin
+            // User Location Pin with Human Face Avatar and Radar Pulse
             Marker(
               point: userCenter,
-              width: 34,
-              height: 34,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.onPrimary,
-                    width: 2.5,
+              width: 80,
+              height: 64,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white, width: 1),
+                      boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 4)],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person, color: Colors.white, size: 9),
+                        SizedBox(width: 3),
+                        Text(
+                          'YOU (Live)',
+                          style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900),
+                        ),
+                      ],
+                    ),
                   ),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black38, blurRadius: 6),
-                  ],
-                ),
-                child: Icon(
-                  Icons.my_location,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  size: 18,
-                ),
+                  const SizedBox(height: 2),
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF10B981).withOpacity(0.25),
+                          border: Border.all(color: const Color(0xFF10B981), width: 1.8),
+                        ),
+                      ),
+                      const CircleAvatar(
+                        radius: 13,
+                        backgroundColor: Color(0xFF0F172A),
+                        child: Icon(Icons.face_rounded, color: Color(0xFF10B981), size: 20),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
 
-            // Active Peer / Relative Markers
+            // Active Peer / Relative Markers with Human Avatars
             Marker(
               point: LatLng(userCoords.latitude + 0.0035, userCoords.longitude - 0.0028),
-              width: 90,
-              height: 42,
+              width: 96,
+              height: 44,
               child: _buildPeerMarker('Sarah (Sister)', isFamily: true, isDark: Theme.of(context).brightness == Brightness.dark),
             ),
             Marker(
               point: LatLng(userCoords.latitude - 0.0042, userCoords.longitude + 0.0031),
-              width: 90,
-              height: 42,
+              width: 96,
+              height: 44,
               child: _buildPeerMarker('Dad (Father)', isFamily: true, isDark: Theme.of(context).brightness == Brightness.dark),
             ),
             Marker(
               point: LatLng(userCoords.latitude + 0.0021, userCoords.longitude + 0.0045),
-              width: 92,
-              height: 42,
+              width: 96,
+              height: 44,
               child: _buildPeerMarker('Kamal (Warden)', isFamily: false, isDark: Theme.of(context).brightness == Brightness.dark),
             ),
 
-            // Active Hazard Markers
+            // Active Hazard Markers with People In Zone Count Badges
             ...filteredHazards.map((h) {
               final pos = LatLng(h.coordinates.latitude, h.coordinates.longitude);
+              final isFlood = h.category == 'SEVERE_FLOOD';
+              final count = h.peopleAtRiskCount ?? (isFlood ? 38 : 22);
+              final zoneColor = isFlood ? const Color(0xFF0284C7) : const Color(0xFFDC2626);
+              final zoneLabel = isFlood ? '🌊 Flood Area' : '⚠️ Red Zone';
+
               return Marker(
                 point: pos,
-                width: 48,
-                height: 48,
+                width: 120,
+                height: 54,
                 child: GestureDetector(
                   onTap: () => _showHazardBottomSheet(context, h, userCoords),
-                  child: _buildHazardMarkerPin(h),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: zoneColor,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: Colors.white, width: 0.8),
+                          boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 4)],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              zoneLabel,
+                              style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '👥 $count',
+                              style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      _buildHazardMarkerPin(h),
+                    ],
+                  ),
                 ),
               );
             }),
@@ -914,14 +977,20 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF111114) : Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: isDark ? const Color(0xFF262626) : const Color(0xFFE5E7EB)),
+                border: Border.all(
+                  color: isDark ? Colors.white.withOpacity(0.18) : Colors.black.withOpacity(0.12),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(isDark ? 0.35 : 0.06), blurRadius: 10, offset: const Offset(0, 3)),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDC2626).withValues(alpha: 0.12),
+                      color: const Color(0xFFDC2626).withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(Icons.mic, color: Color(0xFFDC2626), size: 18),
@@ -941,7 +1010,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         // Flood Depth Finder
         Expanded(
           child: InkWell(
@@ -952,14 +1021,20 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF111114) : Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: isDark ? const Color(0xFF262626) : const Color(0xFFE5E7EB)),
+                border: Border.all(
+                  color: isDark ? Colors.white.withOpacity(0.18) : Colors.black.withOpacity(0.12),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(isDark ? 0.35 : 0.06), blurRadius: 10, offset: const Offset(0, 3)),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                      color: const Color(0xFF0284C7).withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(Icons.waves, color: Color(0xFF0284C7), size: 18),
@@ -971,6 +1046,50 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                       children: [
                         Text('Flood Depth', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
                         Text('Soil Gauge', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        // Evacuation Route Navigator
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => EvacuationNavigatorModal.show(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF111114) : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark ? const Color(0xFF10B981).withOpacity(0.4) : const Color(0xFF059669).withOpacity(0.3),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(isDark ? 0.35 : 0.06), blurRadius: 10, offset: const Offset(0, 3)),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.alt_route_rounded, color: Color(0xFF10B981), size: 18),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Safe Haven', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        Text('Evacuation', style: TextStyle(fontSize: 10, color: Colors.grey)),
                       ],
                     ),
                   ),

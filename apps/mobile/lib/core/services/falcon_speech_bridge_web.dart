@@ -68,4 +68,10 @@ class FalconSpeechBridge {
   static Future<bool> launchDialer(String number) async {
     return false;
   }
+
+  static Future<void> setTorch(bool enable) async {}
+
+  static Future<void> playK9Whistle() async {}
+
+  static Future<void> stopK9Whistle() async {}
 }

@@ -54,6 +54,13 @@ export interface HazardDocument {
   assignedCrewId?: string;
   dispatchNotes?: string;
   councilTicketId?: string;
+  peopleAtRiskCount?: number;
+  affectedRadiusMeters?: number;
+  isRedZone?: boolean;
+  isFloodZone?: boolean;
+  meshBeaconActive?: boolean;
+  morseSignalDetected?: boolean;
+  k9SearchTeamAssigned?: string;
   createdAt: string;
   updatedAt: string;
 }
