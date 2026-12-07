@@ -1,11 +1,51 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/hazard_model.dart';
 
 class LocalStorageService {
+  static const String _onboardingKey = 'has_completed_onboarding_v1';
+  static bool _onboardingCompleted = false;
+
   // In-memory persistent fallback queue for reports submitted while offline
   static final List<Map<String, dynamic>> _offlineQueue = [];
   static final List<HazardModel> _cachedHazards = [];
+
+  /// Preloads persisted UI flags before runApp to avoid startup flicker
+  static Future<void> init() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _onboardingCompleted = prefs.getBool(_onboardingKey) ?? false;
+    } catch (e) {
+      debugPrint('SharedPreferences init warning: $e');
+    }
+  }
+
+  /// Synchronous cached getter for immediate startup routing
+  static bool get isOnboardingCompletedSync => _onboardingCompleted;
+
+  /// Checks whether the user has already completed the first-time onboarding guide
+  static Future<bool> hasCompletedOnboarding() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _onboardingCompleted = prefs.getBool(_onboardingKey) ?? false;
+      return _onboardingCompleted;
+    } catch (e) {
+      debugPrint('SharedPreferences read warning: $e');
+      return _onboardingCompleted;
+    }
+  }
+
+  /// Marks the first-time onboarding guide as completed (or resets if false)
+  static Future<void> setOnboardingCompleted(bool completed) async {
+    _onboardingCompleted = completed;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_onboardingKey, completed);
+    } catch (e) {
+      debugPrint('SharedPreferences write warning: $e');
+    }
+  }
 
   /// Queues an offline incident report payload for background sync
   static Future<void> queueOfflineReport(Map<String, dynamic> reportData) async {

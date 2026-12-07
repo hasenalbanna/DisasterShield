@@ -275,3 +275,23 @@ class OfflineQueueNotifier extends Notifier<int> {
 final offlineQueueCountProvider = NotifierProvider<OfflineQueueNotifier, int>(() {
   return OfflineQueueNotifier();
 });
+
+/// Tracks whether first-time user onboarding has been completed
+class OnboardingNotifier extends Notifier<bool> {
+  @override
+  bool build() => LocalStorageService.isOnboardingCompletedSync;
+
+  Future<void> completeOnboarding() async {
+    await LocalStorageService.setOnboardingCompleted(true);
+    state = true;
+  }
+
+  Future<void> resetOnboarding() async {
+    await LocalStorageService.setOnboardingCompleted(false);
+    state = false;
+  }
+}
+
+final onboardingCompletedProvider = NotifierProvider<OnboardingNotifier, bool>(() {
+  return OnboardingNotifier();
+});

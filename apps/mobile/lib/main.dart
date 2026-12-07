@@ -15,9 +15,12 @@ import 'core/services/auth_service.dart';
 import 'core/models/user_profile_model.dart';
 import 'core/widgets/floating_glass_nav_bar.dart';
 import 'core/services/falcon_speech_bridge.dart';
+import 'core/services/local_storage_service.dart';
+import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LocalStorageService.init();
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -34,6 +37,7 @@ class DisasterShieldApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final onboardingCompleted = ref.watch(onboardingCompletedProvider);
 
     return MaterialApp(
       title: 'DisasterShield',
@@ -41,7 +45,9 @@ class DisasterShieldApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
-      home: const MainNavigationShell(),
+      home: onboardingCompleted
+          ? const MainNavigationShell()
+          : const OnboardingScreen(),
     );
   }
 }

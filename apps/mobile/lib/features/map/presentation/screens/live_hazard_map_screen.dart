@@ -8,6 +8,7 @@ import '../../../../core/services/location_service.dart';
 import '../../../../core/services/image_compression_service.dart';
 import '../../../voice_sos/presentation/widgets/falcon_voice_modal.dart';
 import '../widgets/live_weather_card.dart';
+import '../widgets/home_hero_and_discovery.dart';
 import '../widgets/flood_depth_finder_modal.dart';
 import '../widgets/evacuation_navigator_modal.dart';
 import '../../../../core/services/firebase_hazard_service.dart';
@@ -93,6 +94,14 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // 0. Hero Section (Identity, Welcome, Preparedness Imagery & Quick Actions)
+              HomeHeroBanner(
+                onOpenRadar: () => setState(() => _isMapFullScreen = true),
+                onOpenReport: () => ref.read(bottomNavIndexProvider.notifier).setIndex(1),
+                onOpenSos: () => ref.read(bottomNavIndexProvider.notifier).setIndex(2),
+              ),
+              const SizedBox(height: 14),
+
               // 1. Proximity Alert Ticker (if present)
               if (_isTickerVisible && closestHazard != null) ...[
                 _buildAlertTicker(closestHazard, closestDistanceMeters, isDark),
@@ -105,15 +114,21 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                 const SizedBox(height: 12),
               ],
 
-              // 2. Live Weather Privilege Card
+              // 2. Feature Discovery Grid (All Real App Capabilities)
+              HomeFeatureDiscoveryGrid(
+                onExpandRadar: () => setState(() => _isMapFullScreen = true),
+              ),
+              const SizedBox(height: 16),
+
+              // 3. Live Weather Privilege Card
               const LiveWeatherCard(fullWidth: true),
               const SizedBox(height: 14),
 
-              // 3. The Map as a Modern Interactive Card ("the map is just a cart")
+              // 4. The Map as a Modern Interactive Card ("the map is just a cart")
               _buildMapCard(userCenter, filteredHazards, userCoords, allHazards, isDark),
               const SizedBox(height: 16),
 
-              // 4. Space & Active Local Defense Feeds Under the Map Card
+              // 5. Space & Active Local Defense Feeds Under the Map Card
               _buildNearbyHazardsSection(filteredHazards, userCoords, isDark),
               const SizedBox(height: 14),
 
@@ -337,7 +352,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
             // User Location Pin with Human Face Avatar and Radar Pulse
             Marker(
               point: userCenter,
-              width: 80,
+              width: 130,
               height: 64,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -416,8 +431,8 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
 
               return Marker(
                 point: pos,
-                width: 120,
-                height: 54,
+                width: 160,
+                height: 64,
                 child: GestureDetector(
                   onTap: () => _showHazardBottomSheet(context, h, userCoords),
                   child: Column(
