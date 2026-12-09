@@ -124,7 +124,7 @@ class _HeroCarouselState extends State<HeroCarousel>
           onPointerUp: (_) => _isPausedByTouch = false,
           onPointerCancel: (_) => _isPausedByTouch = false,
           child: SizedBox(
-            height: 204,
+            height: 268,
             width: double.infinity,
             child: Stack(
               children: [

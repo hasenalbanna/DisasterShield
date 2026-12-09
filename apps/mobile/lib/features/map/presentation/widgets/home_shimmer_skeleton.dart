@@ -25,9 +25,9 @@ class HomeShimmerSkeleton extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Hero skeleton (height 190, radius 24)
+            // Hero skeleton (height 268, radius 24)
             Container(
-              height: 190,
+              height: 268,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: baseColor,
