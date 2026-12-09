@@ -131,115 +131,122 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   onRefresh: _handleRefresh,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.md,
-                      AppSpacing.screenPadding,
-                      AppSpacing.bottomScrollPadding,
+                    padding: const EdgeInsets.only(
+                      bottom: AppSpacing.bottomScrollPadding,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 1. Top Image Hero Carousel (height 190, radius 24, auto-advance 4s)
+                        // 1. Top Image Hero Carousel (full-bleed edge-to-edge + waterfall fade)
                         HeroCarousel(
                           onOpenReport: () =>
                               ref.read(bottomNavIndexProvider.notifier).setIndex(1),
                           onOpenSos: () =>
                               ref.read(bottomNavIndexProvider.notifier).setIndex(2),
                         ),
-                        const SizedBox(height: AppSpacing.sectionGap),
+                        const SizedBox(height: AppSpacing.lg),
 
-                        // 2. Proximity / Blocked-Road Alert Banner
-                        if (_isTickerVisible && closestHazard != null) ...[
-                          AlertBanner(
-                            hazard: closestHazard,
-                            distanceMeters: closestDistanceMeters,
-                            onFocus: () {
-                              setState(() => _isMapFullScreen = true);
-                              _mapController.move(
-                                LatLng(
-                                  closestHazard!.coordinates.latitude,
-                                  closestHazard.coordinates.longitude,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.screenPadding,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // 2. Proximity / Blocked-Road Alert Banner
+                              if (_isTickerVisible && closestHazard != null) ...[
+                                AlertBanner(
+                                  hazard: closestHazard,
+                                  distanceMeters: closestDistanceMeters,
+                                  onFocus: () {
+                                    setState(() => _isMapFullScreen = true);
+                                    _mapController.move(
+                                      LatLng(
+                                        closestHazard!.coordinates.latitude,
+                                        closestHazard.coordinates.longitude,
+                                      ),
+                                      15.5,
+                                    );
+                                  },
+                                  onDismiss: () => setState(() => _isTickerVisible = false),
                                 ),
-                                15.5,
-                              );
-                            },
-                            onDismiss: () => setState(() => _isTickerVisible = false),
-                          ),
-                          const SizedBox(height: AppSpacing.sectionGap),
-                        ],
+                                const SizedBox(height: AppSpacing.sectionGap),
+                              ],
 
-                        // 2b. Neighbor Verification Prompt (if nearby unconfirmed hazard)
-                        if (!_hasDismissedVerification &&
-                            closestHazard != null &&
-                            closestDistanceMeters <= 1500) ...[
-                          _buildNeighborVerificationCard(
-                            closestHazard,
-                            closestDistanceMeters,
-                            isDark,
-                          ),
-                          const SizedBox(height: AppSpacing.sectionGap),
-                        ],
-
-                        // 3. Disaster Command Center (4x2 Grid = 8 uniform tiles)
-                        CommandGrid(
-                          onExpandRadar: () => setState(() => _isMapFullScreen = true),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionGap),
-
-                        // 4. Weather Card
-                        const LiveWeatherCard(fullWidth: true),
-                        const SizedBox(height: AppSpacing.sectionGap),
-
-                        // 5. Live Threat Radar Map Card (height 220 + category chips)
-                        RadarMapCard(
-                          mapWidget: _shouldUseMapLibre3D
-                              ? MapLibreHazardMap(
-                                  userCoords: userCoords,
-                                  filteredHazards: filteredHazards,
-                                  selectedRadiusKm: _selectedRadiusKm,
-                                  isFullScreen: false,
-                                  controller: _mapLibreCardController,
-                                  onCardTap: () =>
-                                      setState(() => _isMapFullScreen = true),
-                                  onHazardTap: (h) =>
-                                      _showHazardBottomSheet(context, h, userCoords),
-                                )
-                              : _buildFlutterMap(
-                                  userCenter,
-                                  filteredHazards,
-                                  userCoords,
+                              // 2b. Neighbor Verification Prompt (if nearby unconfirmed hazard)
+                              if (!_hasDismissedVerification &&
+                                  closestHazard != null &&
+                                  closestDistanceMeters <= 1500) ...[
+                                _buildNeighborVerificationCard(
+                                  closestHazard,
+                                  closestDistanceMeters,
+                                  isDark,
                                 ),
-                          pinCount: filteredHazards.length,
-                          selectedRadiusKm: _selectedRadiusKm,
-                          selectedCategory: _selectedCategory,
-                          userCenter: userCenter,
-                          totalHazardsCount: allHazards.length,
-                          onToggleFullScreen: () =>
-                              setState(() => _isMapFullScreen = true),
-                          onToggleRadius: _toggleRadius,
-                          onRecenter: () => _moveActiveMap(
-                            userCoords.latitude,
-                            userCoords.longitude,
-                            zoom: 14.5,
-                          ),
-                          onCategorySelected: (cat) =>
-                              setState(() => _selectedCategory = cat),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionGap),
+                                const SizedBox(height: AppSpacing.sectionGap),
+                              ],
 
-                        // 6. Threat Telemetry & Falcon AI / Safe Haven equal-height cards
-                        TelemetryList(
-                          hazards: filteredHazards,
-                          userCoords: userCoords,
-                          selectedRadiusKm: _selectedRadiusKm,
-                          onFocusHazard: (h) {
-                            setState(() => _isMapFullScreen = true);
-                            _mapController.move(
-                              LatLng(h.coordinates.latitude, h.coordinates.longitude),
-                              15.5,
-                            );
-                          },
+                              // 3. Disaster Command Center (4x2 Grid = 8 uniform tiles)
+                              CommandGrid(
+                                onExpandRadar: () => setState(() => _isMapFullScreen = true),
+                              ),
+                              const SizedBox(height: AppSpacing.sectionGap),
+
+                              // 4. Weather Card
+                              const LiveWeatherCard(fullWidth: true),
+                              const SizedBox(height: AppSpacing.sectionGap),
+
+                              // 5. Live Threat Radar Map Card (height 220 + category chips)
+                              RadarMapCard(
+                                mapWidget: _shouldUseMapLibre3D
+                                    ? MapLibreHazardMap(
+                                        userCoords: userCoords,
+                                        filteredHazards: filteredHazards,
+                                        selectedRadiusKm: _selectedRadiusKm,
+                                        isFullScreen: false,
+                                        controller: _mapLibreCardController,
+                                        onCardTap: () =>
+                                            setState(() => _isMapFullScreen = true),
+                                        onHazardTap: (h) =>
+                                            _showHazardBottomSheet(context, h, userCoords),
+                                      )
+                                    : _buildFlutterMap(
+                                        userCenter,
+                                        filteredHazards,
+                                        userCoords,
+                                      ),
+                                pinCount: filteredHazards.length,
+                                selectedRadiusKm: _selectedRadiusKm,
+                                selectedCategory: _selectedCategory,
+                                userCenter: userCenter,
+                                totalHazardsCount: allHazards.length,
+                                onToggleFullScreen: () =>
+                                    setState(() => _isMapFullScreen = true),
+                                onToggleRadius: _toggleRadius,
+                                onRecenter: () => _moveActiveMap(
+                                  userCoords.latitude,
+                                  userCoords.longitude,
+                                  zoom: 14.5,
+                                ),
+                                onCategorySelected: (cat) =>
+                                    setState(() => _selectedCategory = cat),
+                              ),
+                              const SizedBox(height: AppSpacing.sectionGap),
+
+                              // 6. Threat Telemetry & Falcon AI / Safe Haven equal-height cards
+                              TelemetryList(
+                                hazards: filteredHazards,
+                                userCoords: userCoords,
+                                selectedRadiusKm: _selectedRadiusKm,
+                                onFocusHazard: (h) {
+                                  setState(() => _isMapFullScreen = true);
+                                  _mapController.move(
+                                    LatLng(h.coordinates.latitude, h.coordinates.longitude),
+                                    15.5,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

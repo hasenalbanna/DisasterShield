@@ -124,14 +124,10 @@ class _HeroCarouselState extends State<HeroCarousel>
           onPointerUp: (_) => _isPausedByTouch = false,
           onPointerCancel: (_) => _isPausedByTouch = false,
           child: SizedBox(
-            height: 190,
+            height: 204,
             width: double.infinity,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppRadii.hero),
-              ),
-              child: Stack(
-                children: [
+            child: Stack(
+              children: [
                   PageView.builder(
                     controller: _pageController,
                     itemCount: _slides.length,
@@ -230,7 +226,6 @@ class _HeroCarouselState extends State<HeroCarousel>
                   ),
                 ],
               ),
-            ),
           ),
         );
       },
