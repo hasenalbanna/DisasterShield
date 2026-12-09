@@ -11,6 +11,7 @@ import '../../../auth/presentation/screens/login_screen.dart';
 import '../widgets/emergency_playbook_modal.dart';
 import '../widgets/safe_zones_modal.dart';
 import '../widgets/safety_checkin_modal.dart';
+import '../widgets/safety_videos_section.dart';
 import '../../../voice_sos/presentation/widgets/emergency_strobe_modal.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -671,6 +672,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 20),
+
+          // 5b. Hazard Safety Videos (YouTube)
+          const SafetyVideosSection(),
           const SizedBox(height: 20),
 
           // 6. Offline Resilience Manager
