@@ -115,6 +115,27 @@ The full project is structured into **10 modular phases** designed for sequentia
 
 ---
 
+## 🤖 13 AI Features (9 ATLAS Agents + 4 Core AI Engines)
+
+### 9 ATLAS Coordination Agents (`apps/mobile/lib/features/atlas/`)
+1. **Monitoring Agent** — Collects environmental & ESP32 LoRa sensor telemetry.
+2. **Risk Analysis Agent** — Analyses compound flood & landslide risk levels.
+3. **Incident Detection Agent** — Validates citizen & sensor emergency reports.
+4. **Impact Assessment Agent** — Estimates affected perimeters and at-risk populations.
+5. **Evacuation Agent** — Recommends safer evacuation routes (human-approved).
+6. **Rescue Coordination Agent** — Prioritises rescue requests by urgency.
+7. **Resource Allocation Agent** — Tracks teams, vehicles, medical kits, food/water & shelters.
+8. **Communication Agent** — Coordinates multilingual alerts across teams & communities.
+9. **Situation Reporting Agent** — Generates live SITREPs for the Command Dashboard.
+
+### 4 Core Citizen & Backend AI Engines
+10. **Falcon Voice AI + Gemini Crisis NLU** (`falcon_voice_assistant_service.dart`, `gemini_crisis_service.dart`) — Hands-free wake-word & distress speech-to-intent (Gemini 1.5 Flash + offline on-device NLU fallback).
+11. **Image & Location Verification AI** (`backend/functions/src/ai/imageAi.ts`, `locationAi.ts`) — Validates hazard photos and EXIF against GPS coordinates.
+12. **Weather Cross-Check & DBSCAN Clustering AI** (`weatherAi.ts`, `clusterAi.ts`) — Correlates weather/rainfall data and clusters nearby reports.
+13. **Hazard Aggregator, Risk Scoring & Anti-Spam AI** (`hazardAggregator.ts`, `riskScoring.ts`, `antiSpamEngine.ts`) — Scores urgency, filters spam, and automates 4-channel routing.
+
+---
+
 ## 📖 Complete Specification
 
 The definitive technical specification is documented in [docs/master_engineering_spec.md](file:///e:/1.PROFESSIONAL%20APPLICATIONS/DisasterShield/docs/master_engineering_spec.md).

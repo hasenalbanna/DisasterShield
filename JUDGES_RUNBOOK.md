@@ -97,6 +97,26 @@ If you wish to test with live cloud endpoints, copy the template files:
 
 ---
 
+## 🤖 13 AI Features (9 ATLAS Agents + 4 Core AI Engines)
+
+| # | AI Feature | Module / Layer | Role |
+| :-: | :--- | :--- | :--- |
+| 1 | **Monitoring Agent** | ATLAS Orchestrator | Environmental & ESP32 LoRa sensor telemetry |
+| 2 | **Risk Analysis Agent** | ATLAS Orchestrator | Compound flood & landslide risk scoring |
+| 3 | **Incident Detection Agent** | ATLAS Orchestrator | Citizen & sensor report validation |
+| 4 | **Impact Assessment Agent** | ATLAS Orchestrator | Affected perimeter & population estimation |
+| 5 | **Evacuation Agent** | ATLAS Orchestrator | Safer evacuation route recommendations (human-approved) |
+| 6 | **Rescue Coordination Agent** | ATLAS Orchestrator | Urgency-ranked rescue prioritisation |
+| 7 | **Resource Allocation Agent** | ATLAS Orchestrator | Teams, vehicles, medical kits, food/water & shelters |
+| 8 | **Communication Agent** | ATLAS Orchestrator | Multilingual team & community alert drafting |
+| 9 | **Situation Reporting Agent** | ATLAS Orchestrator | Live SITREP generation for Command Dashboard |
+| 10 | **Falcon Voice AI + Gemini Crisis NLU** | Mobile Core AI | Hands-free wake-word & distress speech-to-intent (Gemini 1.5 Flash + offline NLU) |
+| 11 | **Image & Location Verification AI** | Backend AI | Photo & EXIF-to-GPS verification |
+| 12 | **Weather Cross-Check & DBSCAN Clustering AI** | Backend AI | Weather correlation & spatial-temporal clustering |
+| 13 | **Hazard Aggregator, Risk Scoring & Anti-Spam AI** | Backend AI | Urgency scoring, spam filtering & 4-channel routing |
+
+---
+
 ## 🏗️ Architecture & Competition Master Dossier
 
 For the complete technical breakdown, humanitarian problem statement, mathematical model, and system architecture, see:

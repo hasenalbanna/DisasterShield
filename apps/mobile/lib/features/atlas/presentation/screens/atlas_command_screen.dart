@@ -71,6 +71,11 @@ class AtlasCommandScreen extends ConsumerWidget {
                         label: 'HUMAN APPROVAL REQUIRED',
                         color: c.warning,
                       ),
+                      _StatusChip(
+                        icon: Icons.auto_awesome_rounded,
+                        label: '13 AI FEATURES (9+4)',
+                        color: c.success,
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -157,6 +162,36 @@ class AtlasCommandScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             ...snapshot.agents.map((agent) => _AgentStatusTile(agent: agent)),
+            const SizedBox(height: AppSpacing.sectionGap),
+
+            // 6. 4 Core Citizen & Backend AI Engines (13 AI Features Total)
+            _SectionHeader(
+              title: '4 CORE CITIZEN & BACKEND AI ENGINES',
+              badgeText: '13 Total',
+              badgeColor: c.success,
+              badgeTint: c.successTint,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const _CoreAiEngineTile(
+              index: 10,
+              name: 'Falcon Voice AI + Gemini Crisis NLU',
+              role: 'Hands-free wake-word & distress speech-to-intent (Gemini 1.5 Flash + offline NLU)',
+            ),
+            const _CoreAiEngineTile(
+              index: 11,
+              name: 'Image & Location Verification AI',
+              role: 'Photo & EXIF-to-GPS validation against reported coordinates',
+            ),
+            const _CoreAiEngineTile(
+              index: 12,
+              name: 'Weather Cross-Check & DBSCAN Clustering AI',
+              role: 'Rainfall/river correlation & spatial-temporal incident clustering',
+            ),
+            const _CoreAiEngineTile(
+              index: 13,
+              name: 'Hazard Aggregator, Risk Scoring & Anti-Spam AI',
+              role: 'Urgency scoring, spam filtering & automated 4-channel alert routing',
+            ),
           ],
         ),
       ),
@@ -579,6 +614,73 @@ class _AgentStatusTile extends StatelessWidget {
             '${(agent.confidence * 100).toInt()}%',
             style: AppTypography.tileLabel(color),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoreAiEngineTile extends StatelessWidget {
+  final int index;
+  final String name;
+  final String role;
+
+  const _CoreAiEngineTile({
+    required this.index,
+    required this.name,
+    required this.role,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dsColors;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: c.successTint,
+              borderRadius: BorderRadius.circular(AppRadii.iconBox),
+            ),
+            child: Center(
+              child: Text(
+                '$index',
+                style: AppTypography.cardTitle(c.success),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.cardTitle(c.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  role,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall(c.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Icon(Icons.check_circle_rounded, size: 18, color: c.success),
         ],
       ),
     );
