@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobile/core/providers/app_providers.dart';
 import 'package:mobile/core/services/local_storage_service.dart';
 import 'package:mobile/main.dart';
 
@@ -13,7 +14,12 @@ void main() {
     });
     await LocalStorageService.init();
 
-    await tester.pumpWidget(const ProviderScope(child: DisasterShieldApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [useMapLibre3DProvider.overrideWithValue(false)],
+        child: const DisasterShieldApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Live Disaster Radar'), findsOneWidget);
@@ -30,7 +36,12 @@ void main() {
     });
     await LocalStorageService.init();
 
-    await tester.pumpWidget(const ProviderScope(child: DisasterShieldApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [useMapLibre3DProvider.overrideWithValue(false)],
+        child: const DisasterShieldApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('DisasterShield'), findsOneWidget);
@@ -65,6 +76,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [useMapLibre3DProvider.overrideWithValue(false)],
           child: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
             child: const DisasterShieldApp(),

@@ -15,6 +15,7 @@ import '../widgets/command_grid.dart';
 import '../widgets/radar_map_card.dart';
 import '../widgets/telemetry_list.dart';
 import '../widgets/home_shimmer_skeleton.dart';
+import '../widgets/maplibre_hazard_map.dart';
 import '../widgets/flood_depth_finder_modal.dart';
 import '../widgets/evacuation_navigator_modal.dart';
 import '../../../../core/services/firebase_hazard_service.dart';
@@ -28,12 +29,29 @@ class LiveHazardMapScreen extends ConsumerStatefulWidget {
 
 class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
   final MapController _mapController = MapController();
+  final MapLibreHazardMapController _mapLibreCardController =
+      MapLibreHazardMapController();
+  final MapLibreHazardMapController _mapLibreFullController =
+      MapLibreHazardMapController();
   String _selectedCategory = 'ALL';
   double _selectedRadiusKm = 5.0;
   bool _isTickerVisible = true;
   bool _isMapFullScreen = false;
   bool _hasDismissedVerification = false;
   bool _isRefreshing = false;
+
+  bool get _shouldUseMapLibre3D =>
+      useMapLibre3D && ref.watch(useMapLibre3DProvider);
+
+  void _moveActiveMap(double lat, double lng, {double zoom = 15.0}) {
+    if (_shouldUseMapLibre3D) {
+      final ctrl =
+          _isMapFullScreen ? _mapLibreFullController : _mapLibreCardController;
+      ctrl.moveTo(lat, lng, zoom: zoom, tilt: _isMapFullScreen ? 50.0 : 35.0);
+    } else {
+      _mapController.move(LatLng(lat, lng), zoom);
+    }
+  }
 
   Future<void> _handleRefresh() async {
     setState(() => _isRefreshing = true);
@@ -175,11 +193,23 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
 
                         // 5. Live Threat Radar Map Card (height 220 + category chips)
                         RadarMapCard(
-                          mapWidget: _buildFlutterMap(
-                            userCenter,
-                            filteredHazards,
-                            userCoords,
-                          ),
+                          mapWidget: _shouldUseMapLibre3D
+                              ? MapLibreHazardMap(
+                                  userCoords: userCoords,
+                                  filteredHazards: filteredHazards,
+                                  selectedRadiusKm: _selectedRadiusKm,
+                                  isFullScreen: false,
+                                  controller: _mapLibreCardController,
+                                  onCardTap: () =>
+                                      setState(() => _isMapFullScreen = true),
+                                  onHazardTap: (h) =>
+                                      _showHazardBottomSheet(context, h, userCoords),
+                                )
+                              : _buildFlutterMap(
+                                  userCenter,
+                                  filteredHazards,
+                                  userCoords,
+                                ),
                           pinCount: filteredHazards.length,
                           selectedRadiusKm: _selectedRadiusKm,
                           selectedCategory: _selectedCategory,
@@ -188,7 +218,11 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                           onToggleFullScreen: () =>
                               setState(() => _isMapFullScreen = true),
                           onToggleRadius: _toggleRadius,
-                          onRecenter: () => _mapController.move(userCenter, 14.5),
+                          onRecenter: () => _moveActiveMap(
+                            userCoords.latitude,
+                            userCoords.longitude,
+                            zoom: 14.5,
+                          ),
                           onCategorySelected: (cat) =>
                               setState(() => _selectedCategory = cat),
                         ),
@@ -219,8 +253,17 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Fullscreen Vector Map
-          _buildFlutterMap(userCenter, filteredHazards, userCoords),
+          // Fullscreen 3D MapLibre GL (or 2D flutter_map fallback)
+          _shouldUseMapLibre3D
+              ? MapLibreHazardMap(
+                  userCoords: userCoords,
+                  filteredHazards: filteredHazards,
+                  selectedRadiusKm: _selectedRadiusKm,
+                  isFullScreen: true,
+                  controller: _mapLibreFullController,
+                  onHazardTap: (h) => _showHazardBottomSheet(context, h, userCoords),
+                )
+              : _buildFlutterMap(userCenter, filteredHazards, userCoords),
 
           // Top Action Header with Exit Fullscreen Pill
           Positioned(
@@ -258,7 +301,11 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   backgroundColor: isDark ? Colors.white : Colors.black,
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   elevation: 3,
-                  onPressed: () => _mapController.move(userCenter, 14.5),
+                  onPressed: () => _moveActiveMap(
+                    userCoords.latitude,
+                    userCoords.longitude,
+                    zoom: 15.0,
+                  ),
                   child: const Icon(Icons.my_location, size: 18),
                 ),
               ],

@@ -311,6 +311,9 @@ final coachMarkCompletedProvider = NotifierProvider<CoachMarkNotifier, bool>(() 
   return CoachMarkNotifier();
 });
 
+/// Single runtime toggle provider for 3D MapLibre vs 2D flutter_map fallback
+final useMapLibre3DProvider = Provider<bool>((ref) => true);
+
 /// GlobalKeys for one-time tutorial_coach_mark targets (Command Center & SOS)
 final commandCenterCoachKey = GlobalKey(debugLabel: 'commandCenterCoach');
 final sosButtonCoachKey = GlobalKey(debugLabel: 'sosButtonCoach');
