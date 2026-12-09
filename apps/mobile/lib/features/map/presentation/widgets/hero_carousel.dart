@@ -314,19 +314,21 @@ class _HeroSlideItem extends StatelessWidget {
           ),
         ),
 
-        // Animated falling water streaks along bottom edge
+        // Animated falling water streaks along bottom edge (isolated in RepaintBoundary)
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
           height: 54,
           child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: waterfallAnimation,
-              builder: (_, _) => CustomPaint(
-                painter: _WaterfallShadePainter(
-                  progress: waterfallAnimation.value,
-                  waterColor: c.weatherColor,
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: waterfallAnimation,
+                builder: (_, _) => CustomPaint(
+                  painter: _WaterfallShadePainter(
+                    progress: waterfallAnimation.value,
+                    waterColor: c.weatherColor,
+                  ),
                 ),
               ),
             ),

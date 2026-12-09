@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../providers/app_providers.dart';
@@ -20,65 +21,71 @@ class FloatingGlassNavBar extends StatelessWidget {
     final c = context.dsColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final navContent = Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: c.surface.withValues(alpha: kIsWeb ? 0.96 : (isDark ? 0.90 : 0.94)),
+        borderRadius: BorderRadius.circular(AppRadii.nav),
+        border: Border.all(color: c.border, width: 1),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildNavItem(
+            context: context,
+            index: 0,
+            icon: Icons.radar_rounded,
+            label: 'Radar',
+          ),
+          _buildNavItem(
+            context: context,
+            index: 1,
+            icon: Icons.photo_camera_rounded,
+            label: 'Report',
+          ),
+          _buildCenterSosButton(context),
+          _buildNavItem(
+            context: context,
+            index: 3,
+            icon: Icons.insights_rounded,
+            label: 'Tracker',
+          ),
+          _buildNavItem(
+            context: context,
+            index: 4,
+            icon: Icons.verified_user_rounded,
+            label: 'Safety',
+          ),
+        ],
+      ),
+    );
+
     return Align(
       alignment: Alignment.bottomCenter,
       child: SafeArea(
         top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            0,
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-          ),
-          height: 64,
-          constraints: const BoxConstraints(maxWidth: 480),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.nav),
-            boxShadow: AppElevation.cardShadow,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadii.nav),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: c.surface.withValues(alpha: isDark ? 0.90 : 0.94),
-                  borderRadius: BorderRadius.circular(AppRadii.nav),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavItem(
-                      context: context,
-                      index: 0,
-                      icon: Icons.radar_rounded,
-                      label: 'Radar',
+        child: RepaintBoundary(
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              0,
+              AppSpacing.screenPadding,
+              AppSpacing.md,
+            ),
+            height: 64,
+            constraints: const BoxConstraints(maxWidth: 480),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadii.nav),
+              boxShadow: AppElevation.cardShadow,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadii.nav),
+              child: kIsWeb
+                  ? navContent
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                      child: navContent,
                     ),
-                    _buildNavItem(
-                      context: context,
-                      index: 1,
-                      icon: Icons.photo_camera_rounded,
-                      label: 'Report',
-                    ),
-                    _buildCenterSosButton(context),
-                    _buildNavItem(
-                      context: context,
-                      index: 3,
-                      icon: Icons.insights_rounded,
-                      label: 'Tracker',
-                    ),
-                    _buildNavItem(
-                      context: context,
-                      index: 4,
-                      icon: Icons.verified_user_rounded,
-                      label: 'Safety',
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
         ),

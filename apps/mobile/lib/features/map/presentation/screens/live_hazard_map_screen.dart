@@ -139,11 +139,13 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 1. Top Image Hero Carousel (full-bleed edge-to-edge + waterfall fade)
-                        HeroCarousel(
-                          onOpenReport: () =>
-                              ref.read(bottomNavIndexProvider.notifier).setIndex(1),
-                          onOpenSos: () =>
-                              ref.read(bottomNavIndexProvider.notifier).setIndex(2),
+                        RepaintBoundary(
+                          child: HeroCarousel(
+                            onOpenReport: () =>
+                                ref.read(bottomNavIndexProvider.notifier).setIndex(1),
+                            onOpenSos: () =>
+                                ref.read(bottomNavIndexProvider.notifier).setIndex(2),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
 
@@ -187,17 +189,22 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                               ],
 
                               // 3. Disaster Command Center (4x2 Grid = 8 uniform tiles)
-                              CommandGrid(
-                                onExpandRadar: () => setState(() => _isMapFullScreen = true),
+                              RepaintBoundary(
+                                child: CommandGrid(
+                                  onExpandRadar: () => setState(() => _isMapFullScreen = true),
+                                ),
                               ),
                               const SizedBox(height: AppSpacing.sectionGap),
 
                               // 4. Weather Card
-                              const LiveWeatherCard(fullWidth: true),
+                              const RepaintBoundary(
+                                child: LiveWeatherCard(fullWidth: true),
+                              ),
                               const SizedBox(height: AppSpacing.sectionGap),
 
                               // 5. Live Threat Radar Map Card (height 220 + category chips)
-                              RadarMapCard(
+                              RepaintBoundary(
+                                child: RadarMapCard(
                                 mapWidget: _shouldUseMapLibre3D
                                     ? MapLibreHazardMap(
                                         userCoords: userCoords,
@@ -231,6 +238,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                                 ),
                                 onCategorySelected: (cat) =>
                                     setState(() => _selectedCategory = cat),
+                                ),
                               ),
                               const SizedBox(height: AppSpacing.sectionGap),
 

@@ -266,25 +266,34 @@ class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
         ),
       );
 
-      _startWaterRiseAnimation(fromZero: true);
-      _startShimmerAnimation();
+      _startWaterRiseAnimation(fromZero: widget.isFullScreen);
+      if (widget.isFullScreen) {
+        _startShimmerAnimation();
+      }
     } catch (e) {
       debugPrint('MapLibre layers setup error: $e');
     }
   }
 
-  /// Animates flood water rising smoothly over ~2s at ~16 updates/sec
+  /// Animates flood water rising smoothly over ~1.4s at ~10 updates/sec (static in Card View)
   void _startWaterRiseAnimation({required bool fromZero}) {
     _riseTimer?.cancel();
+    if (!widget.isFullScreen) {
+      _currentDisplayWaterLevel = _targetWaterLevel;
+      _animatedWaterFactor = 1.0;
+      _updateFloodGeoJson();
+      return;
+    }
+
     final startLevel = fromZero ? 0.0 : _currentDisplayWaterLevel;
     if (fromZero) {
       _animatedWaterFactor = 0.0;
     }
 
-    const totalSteps = 32; // ~2.0 seconds at 60ms interval (~16.6 Hz)
+    const totalSteps = 14; // ~1.4 seconds at 100ms interval (10 Hz)
     var step = 0;
 
-    _riseTimer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
+    _riseTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
       if (!mounted || !_styleLoaded) {
         timer.cancel();
         return;
@@ -305,10 +314,11 @@ class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
     });
   }
 
-  /// Subtle pulsing shimmer opacity on the top water fill layer (~15 Hz)
+  /// Subtle pulsing shimmer opacity on the top water fill layer (Full View only, ~6 Hz)
   void _startShimmerAnimation() {
     _shimmerTimer?.cancel();
-    _shimmerTimer = Timer.periodic(const Duration(milliseconds: 70), (_) async {
+    if (!widget.isFullScreen) return;
+    _shimmerTimer = Timer.periodic(const Duration(milliseconds: 160), (_) async {
       final c = _mapController;
       if (!mounted || !_styleLoaded || c == null) return;
       _shimmerPhase += 0.14;
