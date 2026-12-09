@@ -4,6 +4,7 @@ import '../models/hazard_model.dart';
 import '../services/location_service.dart';
 import '../services/firebase_hazard_service.dart';
 import '../services/local_storage_service.dart';
+import '../services/open_meteo_weather_service.dart';
 
 /// Riverpod 3 Notifier for ThemeMode
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -313,6 +314,16 @@ final coachMarkCompletedProvider = NotifierProvider<CoachMarkNotifier, bool>(() 
 
 /// Single runtime toggle provider for 3D MapLibre vs 2D flutter_map fallback
 final useMapLibre3DProvider = Provider<bool>((ref) => true);
+
+/// Live Open-Meteo Weather & Sri Lanka Flood Basin Prediction Provider
+final liveWeatherProvider = FutureProvider<LiveWeatherSnapshot>((ref) async {
+  final locationAsync = ref.watch(currentLocationProvider);
+  final coords = locationAsync.value ?? LocationService.defaultCoordinates;
+  return OpenMeteoWeatherService.fetchLiveWeather(
+    coords.latitude,
+    coords.longitude,
+  );
+});
 
 /// GlobalKeys for one-time tutorial_coach_mark targets (Command Center & SOS)
 final commandCenterCoachKey = GlobalKey(debugLabel: 'commandCenterCoach');

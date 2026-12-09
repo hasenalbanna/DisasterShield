@@ -57,6 +57,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
   Future<void> _handleRefresh() async {
     setState(() => _isRefreshing = true);
     ref.invalidate(currentLocationProvider);
+    ref.invalidate(liveWeatherProvider);
     await Future.delayed(const Duration(milliseconds: 450));
     if (mounted) {
       setState(() => _isRefreshing = false);

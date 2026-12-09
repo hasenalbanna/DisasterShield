@@ -136,6 +136,28 @@ The full project is structured into **10 modular phases** designed for sequentia
 
 ---
 
+## 🌊 Sri Lanka High-Risk Flood Basins & Weather Prediction Datasets
+
+DisasterShield's `LiveWeatherCard` ([open_meteo_weather_service.dart](apps/mobile/lib/core/services/open_meteo_weather_service.dart)) connects directly to the **Open-Meteo Live Forecast API** (no API key required, powered by **ERA5 / ECMWF** models) and correlates 24-hour rainfall & atmospheric pressure against Sri Lanka's 5 highest-risk flood river basins:
+
+| River Basin | High-Risk Districts | Monsoon Peak | Historical Flood Profile |
+| :--- | :--- | :--- | :--- |
+| **Kelani Ganga Basin** | Colombo, Gampaha, Kaduwela | South-West Monsoon (May–Sep) | CRITICAL — Dense urban floodplain inundation |
+| **Kalu Ganga Basin** | Ratnapura, Kalutara, Horana | South-West Monsoon (May–Sep) | CRITICAL — Flash flood & landslide corridor |
+| **Gin Ganga Basin** | Galle, Baddegama, Thawalama | South-West & Inter-Monsoon | HIGH — Lowland & coastal flood plain |
+| **Nilwala Ganga Basin** | Matara, Akuressa, Thihagoda | South-West & North-East Monsoon | HIGH — Agricultural & urban basin overflow |
+| **Mahaweli Ganga Basin** | Kandy, Polonnaruwa, Trincomalee | North-East Monsoon (Nov–Feb) | HIGH — Spillway & downstream delta flooding |
+
+### Open Datasets for Weather, Climate & Sri Lanka Flood Modeling
+* **DesInventar Sri Lanka** ([desinventar.lk](https://www.desinventar.lk)) — Historical flood & landslide loss/damage records down to Divisional Secretariat (DSD) & Grama Niladhari (GN) level.
+* **Disaster Management Centre (DMC) Sri Lanka** ([dmc.gov.lk](https://www.dmc.gov.lk)) — Official flood inundation maps and river gauging water-level bulletins.
+* **Humanitarian Data Exchange (HDX)** ([data.humdata.org](https://data.humdata.org/)) — Sri Lanka watershed/river boundaries & UNOSAT satellite floodwater footprints.
+* **Open-Meteo API** ([open-meteo.com](https://open-meteo.com/)) — Live weather, ERA5/ERA5-Land historical weather, and CMIP6 climate projections (wired live into the app).
+* **CHIRPS (UC Santa Barbara / USGS)** — 0.05° (~5 km) daily rainfall dataset (1981–present) for flash-flood & drought modeling.
+* **NOAA Climate Data Online (CDO)** — ENSO & Indian Ocean Dipole (IOD) indices for seasonal monsoon severity forecasting.
+
+---
+
 ## 📖 Complete Specification
 
 The definitive technical specification is documented in [docs/master_engineering_spec.md](file:///e:/1.PROFESSIONAL%20APPLICATIONS/DisasterShield/docs/master_engineering_spec.md).

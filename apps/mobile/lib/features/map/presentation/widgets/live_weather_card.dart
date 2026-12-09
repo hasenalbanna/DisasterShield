@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/providers/app_providers.dart';
+import '../../../../core/services/location_service.dart';
+import '../../../../core/services/open_meteo_weather_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 
-class LiveWeatherCard extends StatefulWidget {
+class LiveWeatherCard extends ConsumerStatefulWidget {
   final bool fullWidth;
 
   const LiveWeatherCard({
@@ -11,15 +15,36 @@ class LiveWeatherCard extends StatefulWidget {
   });
 
   @override
-  State<LiveWeatherCard> createState() => _LiveWeatherCardState();
+  ConsumerState<LiveWeatherCard> createState() => _LiveWeatherCardState();
 }
 
-class _LiveWeatherCardState extends State<LiveWeatherCard> {
+class _LiveWeatherCardState extends ConsumerState<LiveWeatherCard> {
   bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     final c = context.dsColors;
+    final weatherAsync = ref.watch(liveWeatherProvider);
+    final coords = ref.watch(currentLocationProvider).value ??
+        LocationService.defaultCoordinates;
+    final w = weatherAsync.value ??
+        OpenMeteoWeatherService.fallbackSnapshot(
+          coords.latitude,
+          coords.longitude,
+        );
+
+    final threatColor = switch (w.floodThreatLevel) {
+      'CRITICAL' => c.danger,
+      'HIGH' => c.warning,
+      'MODERATE' => c.info,
+      _ => c.success,
+    };
+    final threatTint = switch (w.floodThreatLevel) {
+      'CRITICAL' => c.dangerTint,
+      'HIGH' => c.warningTint,
+      'MODERATE' => c.infoTint,
+      _ => c.successTint,
+    };
 
     return Semantics(
       button: true,
@@ -50,14 +75,16 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: c.success,
+                            color: w.isLive ? c.success : c.warning,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Flexible(
                           child: Text(
-                            'METEOROLOGICAL PRIVILEGE',
+                            w.isLive
+                                ? 'LIVE · OPEN-METEO'
+                                : 'METEOROLOGICAL INTELLIGENCE',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.sectionLabel(c.textSecondary),
@@ -73,14 +100,14 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: c.dangerTint,
+                      color: threatTint,
                       borderRadius: BorderRadius.circular(AppRadii.chip),
                     ),
                     child: Text(
-                      'WATCH LVL 3',
+                      w.watchLevel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption(c.danger),
+                      style: AppTypography.caption(threatColor),
                     ),
                   ),
                 ],
@@ -97,17 +124,35 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                       color: c.weatherTint,
                       borderRadius: BorderRadius.circular(AppRadii.iconBox),
                     ),
-                    child: Icon(Icons.thunderstorm_rounded, color: c.weatherColor, size: 20),
+                    child: Icon(
+                      OpenMeteoWeatherService.iconForWeatherCode(w.weatherCode),
+                      color: c.weatherColor,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md),
-                  Text('28°C', style: AppTypography.title(c.textPrimary)),
+                  Text(
+                    '${w.temperatureC.round()}°C',
+                    style: AppTypography.title(c.textPrimary),
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(
-                      'Heavy Monsoon Rain',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body(c.textSecondary),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          w.conditionLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.body(c.textSecondary),
+                        ),
+                        Text(
+                          '${w.nearestBasin.name} · 24h: ${w.forecast24hRainMm.toStringAsFixed(1)} mm',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption(c.textSecondary),
+                        ),
+                      ],
                     ),
                   ),
                   Icon(
@@ -128,7 +173,7 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                     Expanded(
                       child: _WeatherStatTile(
                         icon: Icons.water_drop_rounded,
-                        value: '82 mm/h',
+                        value: '${w.rainMmPerHour.toStringAsFixed(1)} mm/h',
                         label: 'Rain',
                         color: c.info,
                         labelColor: c.textSecondary,
@@ -138,7 +183,7 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                     Expanded(
                       child: _WeatherStatTile(
                         icon: Icons.air_rounded,
-                        value: '44 km/h',
+                        value: '${w.windSpeedKmh.round()} km/h',
                         label: 'Wind',
                         color: c.warning,
                         labelColor: c.textSecondary,
@@ -148,7 +193,7 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                     Expanded(
                       child: _WeatherStatTile(
                         icon: Icons.speed_rounded,
-                        value: '994 hPa',
+                        value: '${w.pressureHpa.round()} hPa',
                         label: 'Pressure',
                         color: c.reportColor,
                         labelColor: c.textSecondary,
@@ -158,9 +203,9 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                     Expanded(
                       child: _WeatherStatTile(
                         icon: Icons.waves_rounded,
-                        value: 'CRITICAL',
+                        value: w.floodThreatLevel,
                         label: 'Flood',
-                        color: c.danger,
+                        color: threatColor,
                         labelColor: c.textSecondary,
                       ),
                     ),
@@ -173,26 +218,30 @@ class _LiveWeatherCardState extends State<LiveWeatherCard> {
                 Divider(height: 1, color: c.border),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'DOPPLER SATELLITE FORECAST',
+                  'OPEN-METEO HOURLY & BASIN PREDICTION',
                   style: AppTypography.sectionLabel(c.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
-                    Expanded(child: _ForecastChip('18:00', '88%', Icons.thunderstorm_rounded, c)),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: _ForecastChip('19:00', '95%', Icons.water_drop_rounded, c)),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: _ForecastChip('20:00', '92%', Icons.thunderstorm_rounded, c)),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: _ForecastChip('21:00', '70%', Icons.cloudy_snowing, c)),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: _ForecastChip('22:00', '45%', Icons.cloud_rounded, c)),
+                    for (var i = 0; i < w.hourlyForecast.length; i++) ...[
+                      if (i > 0) const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: _ForecastChip(
+                          w.hourlyForecast[i].hourLabel,
+                          '${w.hourlyForecast[i].rainProbabilityPct}%',
+                          OpenMeteoWeatherService.iconForWeatherCode(
+                            w.hourlyForecast[i].weatherCode,
+                          ),
+                          c,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Catchment soil saturation at 94%. Move assets to higher ground.',
+                  '${w.nearestBasin.name} (${w.nearestBasinDistanceKm.toStringAsFixed(1)} km away) · ${w.nearestBasin.districts}. Peak: ${w.nearestBasin.monsoonPeak}.',
                   style: AppTypography.bodySmall(c.textSecondary),
                 ),
               ],
