@@ -1,5 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../providers/app_providers.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 class FloatingGlassNavBar extends StatelessWidget {
   final int currentIndex;
@@ -13,6 +17,7 @@ class FloatingGlassNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.dsColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Align(
@@ -20,69 +25,56 @@ class FloatingGlassNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          margin: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            0,
+            AppSpacing.screenPadding,
+            AppSpacing.md,
+          ),
           height: 64,
           constraints: const BoxConstraints(maxWidth: 480),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(33),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
-                blurRadius: 24,
-                spreadRadius: 2,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadii.nav),
+            boxShadow: AppElevation.cardShadow,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(33),
+            borderRadius: BorderRadius.circular(AppRadii.nav),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF101014).withValues(alpha: 0.88)
-                      : Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(33),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.12)
-                        : Colors.black.withValues(alpha: 0.08),
-                    width: 0.75,
-                  ),
+                  color: c.surface.withValues(alpha: isDark ? 0.90 : 0.94),
+                  borderRadius: BorderRadius.circular(AppRadii.nav),
+                  border: Border.all(color: c.border, width: 1),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildNavItem(
+                      context: context,
                       index: 0,
-                      icon: Icons.explore_rounded,
-                      activeIcon: Icons.explore,
+                      icon: Icons.radar_rounded,
                       label: 'Radar',
-                      isDark: isDark,
                     ),
                     _buildNavItem(
+                      context: context,
                       index: 1,
-                      icon: Icons.add_photo_alternate_outlined,
-                      activeIcon: Icons.add_photo_alternate_rounded,
+                      icon: Icons.photo_camera_rounded,
                       label: 'Report',
-                      isDark: isDark,
                     ),
-                    _buildCenterSosButton(isDark),
+                    _buildCenterSosButton(context),
                     _buildNavItem(
+                      context: context,
                       index: 3,
-                      icon: Icons.insights_outlined,
-                      activeIcon: Icons.insights_rounded,
+                      icon: Icons.insights_rounded,
                       label: 'Tracker',
-                      isDark: isDark,
                     ),
                     _buildNavItem(
+                      context: context,
                       index: 4,
-                      icon: Icons.verified_user_outlined,
-                      activeIcon: Icons.verified_user_rounded,
+                      icon: Icons.verified_user_rounded,
                       label: 'Safety',
-                      isDark: isDark,
                     ),
                   ],
                 ),
@@ -95,107 +87,109 @@ class FloatingGlassNavBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required int index,
     required IconData icon,
-    required IconData activeIcon,
     required String label,
-    required bool isDark,
   }) {
+    final c = context.dsColors;
     final isSelected = currentIndex == index;
 
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onIndexChanged(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.06))
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                isSelected ? activeIcon : icon,
-                size: 20,
-                color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black45),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label tab',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onIndexChanged(index);
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeInOut,
+              margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
+              decoration: BoxDecoration(
+                color: isSelected ? c.surfaceAlt : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadii.tile),
               ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                  color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white54 : Colors.black45),
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: isSelected ? c.textPrimary : c.textSecondary,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption(
+                      isSelected ? c.textPrimary : c.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCenterSosButton(bool isDark) {
+  Widget _buildCenterSosButton(BuildContext context) {
+    final c = context.dsColors;
     final isSelected = currentIndex == 2;
 
     return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onIndexChanged(2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: 'Emergency SOS tab',
+        child: GestureDetector(
+          key: sosButtonCoachKey,
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            onIndexChanged(2);
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: c.danger,
+                  borderRadius: BorderRadius.circular(AppRadii.tile),
+                  boxShadow: AppElevation.cardShadow,
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFDC2626).withValues(alpha: 0.4),
-                    blurRadius: isSelected ? 12 : 6,
-                    spreadRadius: isSelected ? 2 : 0,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.bolt_rounded, color: Colors.white, size: 16),
-                    SizedBox(width: 1),
-                    Text(
-                      'SOS',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.5,
+                    const Icon(Icons.emergency_rounded, color: Colors.white, size: 18),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        'SOS',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.tileLabel(Colors.white),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

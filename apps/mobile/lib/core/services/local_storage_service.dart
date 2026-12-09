@@ -4,8 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/hazard_model.dart';
 
 class LocalStorageService {
-  static const String _onboardingKey = 'has_completed_onboarding_v1';
+  static const String _onboardingKey = 'onboarding_done';
+  static const String _coachMarkKey = 'coach_mark_done';
   static bool _onboardingCompleted = false;
+  static bool _coachMarkCompleted = false;
 
   // In-memory persistent fallback queue for reports submitted while offline
   static final List<Map<String, dynamic>> _offlineQueue = [];
@@ -16,6 +18,7 @@ class LocalStorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       _onboardingCompleted = prefs.getBool(_onboardingKey) ?? false;
+      _coachMarkCompleted = prefs.getBool(_coachMarkKey) ?? false;
     } catch (e) {
       debugPrint('SharedPreferences init warning: $e');
     }
@@ -23,6 +26,9 @@ class LocalStorageService {
 
   /// Synchronous cached getter for immediate startup routing
   static bool get isOnboardingCompletedSync => _onboardingCompleted;
+
+  /// Synchronous cached getter for one-time coach mark overlay
+  static bool get isCoachMarkCompletedSync => _coachMarkCompleted;
 
   /// Checks whether the user has already completed the first-time onboarding guide
   static Future<bool> hasCompletedOnboarding() async {
@@ -42,6 +48,17 @@ class LocalStorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_onboardingKey, completed);
+    } catch (e) {
+      debugPrint('SharedPreferences write warning: $e');
+    }
+  }
+
+  /// Marks the post-onboarding coach mark tutorial as completed
+  static Future<void> setCoachMarkCompleted(bool completed) async {
+    _coachMarkCompleted = completed;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_coachMarkKey, completed);
     } catch (e) {
       debugPrint('SharedPreferences write warning: $e');
     }

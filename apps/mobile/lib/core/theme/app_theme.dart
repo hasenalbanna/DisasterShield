@@ -1,162 +1,155 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_colors.dart';
 
 class AppTheme {
-  // Minimalist Pure Light Mode
-  // white bg, black text, black button white text
   static ThemeData get lightTheme {
-    const bgWhite = Color(0xFFFFFFFF);
-    const textBlack = Color(0xFF000000);
-    const borderGray = Color(0xFFE5E7EB);
-    const cardWhite = Color(0xFFF9FAFB);
+    const colors = DisasterShieldColors.light;
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: bgWhite,
-      colorScheme: const ColorScheme.light(
-        primary: textBlack,
-        onPrimary: bgWhite,
-        surface: cardWhite,
-        onSurface: textBlack,
-        error: Color(0xFFDC2626),
+      scaffoldBackgroundColor: colors.background,
+      extensions: const <ThemeExtension<dynamic>>[colors],
+      colorScheme: ColorScheme.light(
+        primary: colors.navy,
+        onPrimary: Colors.white,
+        surface: colors.surface,
+        onSurface: colors.textPrimary,
+        error: colors.danger,
       ),
-      textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme).apply(
-        bodyColor: textBlack,
-        displayColor: textBlack,
+      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme).apply(
+        bodyColor: colors.textPrimary,
+        displayColor: colors.textPrimary,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: bgWhite,
-        foregroundColor: textBlack,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.textPrimary,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
-          color: textBlack,
+        titleTextStyle: GoogleFonts.outfit(
+          color: colors.textPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
         ),
-        iconTheme: IconThemeData(color: textBlack),
+        iconTheme: IconThemeData(color: colors.textPrimary),
       ),
       cardTheme: CardThemeData(
-        color: cardWhite,
+        color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: borderGray),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: textBlack,
-          foregroundColor: bgWhite,
+          backgroundColor: colors.navy,
+          foregroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textBlack,
-          side: const BorderSide(color: borderGray),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+          foregroundColor: colors.textPrimary,
+          side: BorderSide(color: colors.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 13),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: bgWhite,
-        indicatorColor: textBlack.withValues(alpha: 0.1),
+        backgroundColor: colors.surface,
+        indicatorColor: colors.navy.withValues(alpha: 0.1),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(color: textBlack, fontWeight: FontWeight.bold, fontSize: 11);
+            return GoogleFonts.inter(color: colors.textPrimary, fontWeight: FontWeight.w700, fontSize: 11);
           }
-          return const TextStyle(color: Color(0xFF6B7280), fontSize: 11);
+          return GoogleFonts.inter(color: colors.textSecondary, fontSize: 11);
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: textBlack);
+            return IconThemeData(color: colors.textPrimary);
           }
-          return const IconThemeData(color: Color(0xFF6B7280));
+          return IconThemeData(color: colors.textSecondary);
         }),
       ),
     );
   }
 
-  // Minimalist Pure Dark Mode
-  // black bg, white text, white button black text
   static ThemeData get darkTheme {
-    const bgBlack = Color(0xFF000000);
-    const textWhite = Color(0xFFFFFFFF);
-    const borderDark = Color(0xFF262626);
-    const cardDark = Color(0xFF111111);
+    const colors = DisasterShieldColors.dark;
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: bgBlack,
-      colorScheme: const ColorScheme.dark(
-        primary: textWhite,
-        onPrimary: bgBlack,
-        surface: cardDark,
-        onSurface: textWhite,
-        error: Color(0xFFEF4444),
+      scaffoldBackgroundColor: colors.background,
+      extensions: const <ThemeExtension<dynamic>>[colors],
+      colorScheme: ColorScheme.dark(
+        primary: colors.textPrimary,
+        onPrimary: colors.background,
+        surface: colors.surface,
+        onSurface: colors.textPrimary,
+        error: colors.danger,
       ),
-      textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme).apply(
-        bodyColor: textWhite,
-        displayColor: textWhite,
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
+        bodyColor: colors.textPrimary,
+        displayColor: colors.textPrimary,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: bgBlack,
-        foregroundColor: textWhite,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.background,
+        foregroundColor: colors.textPrimary,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
-          color: textWhite,
+        titleTextStyle: GoogleFonts.outfit(
+          color: colors.textPrimary,
           fontSize: 18,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
         ),
-        iconTheme: IconThemeData(color: textWhite),
+        iconTheme: IconThemeData(color: colors.textPrimary),
       ),
       cardTheme: CardThemeData(
-        color: cardDark,
+        color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: borderDark),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: textWhite,
-          foregroundColor: bgBlack,
+          backgroundColor: colors.textPrimary,
+          foregroundColor: colors.background,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textWhite,
-          side: const BorderSide(color: borderDark),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+          foregroundColor: colors.textPrimary,
+          side: BorderSide(color: colors.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 13),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: bgBlack,
-        indicatorColor: textWhite.withValues(alpha: 0.15),
+        backgroundColor: colors.surface,
+        indicatorColor: colors.textPrimary.withValues(alpha: 0.15),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(color: textWhite, fontWeight: FontWeight.bold, fontSize: 11);
+            return GoogleFonts.inter(color: colors.textPrimary, fontWeight: FontWeight.w700, fontSize: 11);
           }
-          return const TextStyle(color: Color(0xFF9CA3AF), fontSize: 11);
+          return GoogleFonts.inter(color: colors.textSecondary, fontSize: 11);
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: textWhite);
+            return IconThemeData(color: colors.textPrimary);
           }
-          return const IconThemeData(color: Color(0xFF9CA3AF));
+          return IconThemeData(color: colors.textSecondary);
         }),
       ),
     );

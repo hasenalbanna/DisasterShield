@@ -17,6 +17,7 @@ import 'core/widgets/floating_glass_nav_bar.dart';
 import 'core/services/falcon_speech_bridge.dart';
 import 'core/services/local_storage_service.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/onboarding/presentation/widgets/home_coach_mark.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,7 +76,24 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startPassiveWakeWordListener();
+      _maybeShowCoachMark();
     });
+  }
+
+  void _maybeShowCoachMark() {
+    final onboardingDone = ref.read(onboardingCompletedProvider);
+    final coachDone = ref.read(coachMarkCompletedProvider);
+    if (onboardingDone && !coachDone && mounted) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+        HomeCoachMark.show(
+          context: context,
+          commandCenterKey: commandCenterCoachKey,
+          sosButtonKey: sosButtonCoachKey,
+          onComplete: () => ref.read(coachMarkCompletedProvider.notifier).markShown(),
+        );
+      });
+    }
   }
 
   void _startPassiveWakeWordListener() {
@@ -127,27 +145,34 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.circular(6),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.shield,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  size: 18,
+                ),
               ),
-              child: Icon(
-                Icons.shield,
-                color: Theme.of(context).colorScheme.onPrimary,
-                size: 18,
+              const SizedBox(width: 10),
+              const Text(
+                'DisasterShield',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
               ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'DisasterShield',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           InkWell(

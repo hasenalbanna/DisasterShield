@@ -295,3 +295,22 @@ class OnboardingNotifier extends Notifier<bool> {
 final onboardingCompletedProvider = NotifierProvider<OnboardingNotifier, bool>(() {
   return OnboardingNotifier();
 });
+
+/// Tracks whether the post-onboarding coach-mark overlay has been shown
+class CoachMarkNotifier extends Notifier<bool> {
+  @override
+  bool build() => LocalStorageService.isCoachMarkCompletedSync;
+
+  Future<void> markShown() async {
+    await LocalStorageService.setCoachMarkCompleted(true);
+    state = true;
+  }
+}
+
+final coachMarkCompletedProvider = NotifierProvider<CoachMarkNotifier, bool>(() {
+  return CoachMarkNotifier();
+});
+
+/// GlobalKeys for one-time tutorial_coach_mark targets (Command Center & SOS)
+final commandCenterCoachKey = GlobalKey(debugLabel: 'commandCenterCoach');
+final sosButtonCoachKey = GlobalKey(debugLabel: 'sosButtonCoach');
