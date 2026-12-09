@@ -71,34 +71,59 @@ class _FeatureTileState extends State<FeatureTile> {
                   widget.onTap();
                 },
                 child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.sm,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadii.tile),
-                    border: Border.all(color: c.border, width: 1),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        widget.tintColor.withValues(alpha: 0.28),
+                        c.surface,
+                      ],
+                    ),
+                    border: Border.all(
+                      color: widget.isSos
+                          ? widget.iconColor.withValues(alpha: 0.35)
+                          : c.border,
+                      width: 1,
+                    ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        width: 44,
-                        height: 44,
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: widget.tintColor,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           widget.icon,
-                          size: 22,
+                          size: 20,
                           color: widget.iconColor,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         widget.label,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.tileLabel(c.textPrimary),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        width: 22,
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          color: widget.iconColor.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(AppRadii.chip),
+                        ),
                       ),
                     ],
                   ),

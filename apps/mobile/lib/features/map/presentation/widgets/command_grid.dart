@@ -129,7 +129,7 @@ class CommandGrid extends ConsumerWidget {
             crossAxisCount: 4,
             crossAxisSpacing: AppSpacing.gridGap,
             mainAxisSpacing: AppSpacing.gridGap,
-            childAspectRatio: 0.82,
+            mainAxisExtent: 92,
           ),
           itemBuilder: (context, index) {
             final item = tiles[index];

@@ -54,7 +54,7 @@ class HomeShimmerSkeleton extends StatelessWidget {
                 crossAxisCount: 4,
                 crossAxisSpacing: AppSpacing.gridGap,
                 mainAxisSpacing: AppSpacing.gridGap,
-                childAspectRatio: 0.82,
+                mainAxisExtent: 92,
               ),
               itemBuilder: (_, _) => Container(
                 decoration: BoxDecoration(
