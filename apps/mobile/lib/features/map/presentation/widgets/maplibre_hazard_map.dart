@@ -66,7 +66,8 @@ class MapLibreHazardMap extends StatefulWidget {
 }
 
 class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
-  static const String _openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
+  static const String _openFreeMapLightStyle = 'https://tiles.openfreemap.org/styles/liberty';
+  static const String _openFreeMapDarkStyle = 'https://tiles.openfreemap.org/styles/dark';
 
   static const String _buildingsLayerId = 'ds-buildings-3d';
 
@@ -146,15 +147,16 @@ class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
     final c = _mapController;
     if (c == null || !mounted) return;
     _styleLoaded = true;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     try {
-      // 1. 3D buildings in soft light slate so blue flood water & amber landslides stand out
+      // 1. 3D buildings in adaptive slate so blue flood water & amber landslides stand out
       await c.addFillExtrusionLayer(
         'openmaptiles',
         _buildingsLayerId,
-        const ml.FillExtrusionLayerProperties(
-          fillExtrusionColor: '#E2E8F0',
-          fillExtrusionOpacity: 0.78,
+        ml.FillExtrusionLayerProperties(
+          fillExtrusionColor: isDark ? '#243044' : '#E2E8F0',
+          fillExtrusionOpacity: isDark ? 0.85 : 0.78,
           fillExtrusionHeight: ['get', 'render_height'],
           fillExtrusionBase: ['get', 'render_min_height'],
         ),
@@ -171,17 +173,17 @@ class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
       await c.addFillLayer(
         _radiusSourceId,
         _radiusFillLayerId,
-        const ml.FillLayerProperties(
-          fillColor: '#2563EB',
-          fillOpacity: 0.05,
+        ml.FillLayerProperties(
+          fillColor: isDark ? '#38BDF8' : '#2563EB',
+          fillOpacity: isDark ? 0.08 : 0.05,
         ),
       );
       await c.addLineLayer(
         _radiusSourceId,
         _radiusLineLayerId,
-        const ml.LineLayerProperties(
-          lineColor: '#2563EB',
-          lineOpacity: 0.38,
+        ml.LineLayerProperties(
+          lineColor: isDark ? '#38BDF8' : '#2563EB',
+          lineOpacity: isDark ? 0.55 : 0.38,
           lineWidth: 1.5,
         ),
       );
@@ -687,13 +689,15 @@ class _MapLibreHazardMapState extends State<MapLibreHazardMap> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final target = ml.LatLng(
       widget.userCoords.latitude,
       widget.userCoords.longitude,
     );
 
     return ml.MapLibreMap(
-      styleString: _openFreeMapStyle,
+      key: ValueKey('maplibre_${isDark ? 'dark' : 'light'}_${widget.isFullScreen}'),
+      styleString: isDark ? _openFreeMapDarkStyle : _openFreeMapLightStyle,
       initialCameraPosition: ml.CameraPosition(
         target: target,
         zoom: widget.isFullScreen ? 15.0 : 14.2,
