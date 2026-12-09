@@ -39,6 +39,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
   bool _isMapFullScreen = false;
   bool _hasDismissedVerification = false;
   bool _isRefreshing = false;
+  double _demoWaterLevelMeters = 0.45;
 
   bool get _shouldUseMapLibre3D =>
       useMapLibre3D && ref.watch(useMapLibre3DProvider);
@@ -203,6 +204,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                                         filteredHazards: filteredHazards,
                                         selectedRadiusKm: _selectedRadiusKm,
                                         isFullScreen: false,
+                                        waterLevelMeters: _demoWaterLevelMeters,
                                         controller: _mapLibreCardController,
                                         onCardTap: () =>
                                             setState(() => _isMapFullScreen = true),
@@ -267,6 +269,7 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                   filteredHazards: filteredHazards,
                   selectedRadiusKm: _selectedRadiusKm,
                   isFullScreen: true,
+                  waterLevelMeters: _demoWaterLevelMeters,
                   controller: _mapLibreFullController,
                   onHazardTap: (h) => _showHazardBottomSheet(context, h, userCoords),
                 )
@@ -328,12 +331,64 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
               child: _buildAlertTicker(closestHazard, closestDistanceMeters, isDark),
             ),
 
-          // Category & Radius Floating Controller at bottom: 92 (cleanly above floating dock)
+          // Category & Radius Floating Controller + Water Level Demo Slider at bottom: 92
           Positioned(
             bottom: 92,
             left: 14,
             right: 14,
-            child: _buildCategoryController(allHazards, filteredHazards, userCenter, isDark),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_shouldUseMapLibre3D) ...[
+                  _buildWaterLevelSliderCard(isDark),
+                  const SizedBox(height: 8),
+                ],
+                _buildCategoryController(allHazards, filteredHazards, userCenter, isDark),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWaterLevelSliderCard(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: (isDark ? const Color(0xFF12151E) : Colors.white).withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.14) : Colors.black.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.waves_rounded, color: Color(0xFF0284C7), size: 18),
+          const SizedBox(width: 8),
+          Text(
+            'Water: ${_demoWaterLevelMeters.toStringAsFixed(2)}m',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              ),
+              child: Slider(
+                value: _demoWaterLevelMeters,
+                min: 0.0,
+                max: 2.0,
+                divisions: 20,
+                activeColor: const Color(0xFF2E7BFF),
+                onChanged: (v) => setState(() => _demoWaterLevelMeters = v),
+              ),
+            ),
           ),
         ],
       ),
