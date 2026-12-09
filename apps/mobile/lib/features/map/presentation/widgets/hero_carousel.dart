@@ -34,8 +34,10 @@ class HeroCarousel extends StatefulWidget {
   State<HeroCarousel> createState() => _HeroCarouselState();
 }
 
-class _HeroCarouselState extends State<HeroCarousel> {
+class _HeroCarouselState extends State<HeroCarousel>
+    with SingleTickerProviderStateMixin {
   final PageController _pageController = PageController();
+  late final AnimationController _waterfallController;
   Timer? _autoTimer;
   int _currentPage = 0;
   bool _isPausedByTouch = false;
@@ -66,6 +68,10 @@ class _HeroCarouselState extends State<HeroCarousel> {
   @override
   void initState() {
     super.initState();
+    _waterfallController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat();
     _startAutoAdvance();
   }
 
@@ -93,6 +99,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
   @override
   void dispose() {
     _autoTimer?.cancel();
+    _waterfallController.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -116,7 +123,9 @@ class _HeroCarouselState extends State<HeroCarousel> {
             height: 190,
             width: double.infinity,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.hero),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadii.hero),
+              ),
               child: Stack(
                 children: [
                   PageView.builder(
@@ -129,6 +138,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                         slide: slide,
                         firstName: firstName,
                         navy: c.navy,
+                        waterfallAnimation: _waterfallController,
                         onHeyFalcon: () {
                           HapticFeedback.lightImpact();
                           FalconVoiceModal.show(context);
@@ -194,7 +204,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: AppSpacing.sm,
+                    bottom: AppSpacing.xs,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(_slides.length, (idx) {
@@ -206,8 +216,8 @@ class _HeroCarouselState extends State<HeroCarousel> {
                           height: 6,
                           decoration: BoxDecoration(
                             color: active
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.4),
+                                ? c.weatherColor
+                                : c.textSecondary.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(AppRadii.chip),
                           ),
                         );
@@ -228,6 +238,7 @@ class _HeroSlideItem extends StatelessWidget {
   final _HeroSlide slide;
   final String firstName;
   final Color navy;
+  final Animation<double> waterfallAnimation;
   final VoidCallback onHeyFalcon;
   final VoidCallback onReport;
   final VoidCallback onSos;
@@ -236,6 +247,7 @@ class _HeroSlideItem extends StatelessWidget {
     required this.slide,
     required this.firstName,
     required this.navy,
+    required this.waterfallAnimation,
     required this.onHeyFalcon,
     required this.onReport,
     required this.onSos,
@@ -262,18 +274,62 @@ class _HeroSlideItem extends StatelessWidget {
           ),
         ),
 
-        // Dark gradient overlay: bottom (0.65) to top (0.0)
+        // Dark top-to-bottom readability scrim
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Colors.black.withValues(alpha: 0.65),
-                Colors.black.withValues(alpha: 0.35),
+                Colors.black.withValues(alpha: 0.58),
+                Colors.black.withValues(alpha: 0.30),
                 Colors.black.withValues(alpha: 0.0),
               ],
               stops: const [0.0, 0.55, 1.0],
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
+            ),
+          ),
+        ),
+
+        // Bottom cascading water-fall fade flowing into page background
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 68,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    c.weatherColor.withValues(alpha: 0.24),
+                    c.background.withValues(alpha: 0.72),
+                    c.background,
+                  ],
+                  stops: const [0.0, 0.35, 0.74, 1.0],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Animated falling water streaks along bottom edge
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 54,
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: waterfallAnimation,
+              builder: (_, _) => CustomPaint(
+                painter: _WaterfallShadePainter(
+                  progress: waterfallAnimation.value,
+                  waterColor: c.weatherColor,
+                ),
+              ),
             ),
           ),
         ),
@@ -433,4 +489,38 @@ class _HeroActionButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WaterfallShadePainter extends CustomPainter {
+  final double progress;
+  final Color waterColor;
+
+  _WaterfallShadePainter({
+    required this.progress,
+    required this.waterColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    const streamCount = 18;
+    for (var i = 0; i < streamCount; i++) {
+      final x = (size.width / (streamCount + 1)) * (i + 1);
+      final phase = (progress + (i * 0.17)) % 1.0;
+      final startY = phase * size.height * 0.8;
+      final streakLen = 10.0 + (i % 3) * 5.0;
+      final endY = (startY + streakLen).clamp(0.0, size.height);
+      final alpha = (1.0 - phase) * 0.34;
+
+      paint.color = waterColor.withValues(alpha: alpha);
+      canvas.drawLine(Offset(x, startY), Offset(x, endY), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaterfallShadePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.waterColor != waterColor;
 }
