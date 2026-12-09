@@ -37,10 +37,17 @@ class HeroCarousel extends StatefulWidget {
 class _HeroCarouselState extends State<HeroCarousel>
     with SingleTickerProviderStateMixin {
   final PageController _pageController = PageController();
-  late final AnimationController _waterfallController;
+  AnimationController? _waterfallController;
   Timer? _autoTimer;
   int _currentPage = 0;
   bool _isPausedByTouch = false;
+
+  AnimationController _getWaterfallController() {
+    return _waterfallController ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat();
+  }
 
   static const List<_HeroSlide> _slides = [
     _HeroSlide(
@@ -68,10 +75,7 @@ class _HeroCarouselState extends State<HeroCarousel>
   @override
   void initState() {
     super.initState();
-    _waterfallController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat();
+    _getWaterfallController();
     _startAutoAdvance();
   }
 
@@ -99,7 +103,7 @@ class _HeroCarouselState extends State<HeroCarousel>
   @override
   void dispose() {
     _autoTimer?.cancel();
-    _waterfallController.dispose();
+    _waterfallController?.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -138,7 +142,7 @@ class _HeroCarouselState extends State<HeroCarousel>
                         slide: slide,
                         firstName: firstName,
                         navy: c.navy,
-                        waterfallAnimation: _waterfallController,
+                        waterfallAnimation: _getWaterfallController(),
                         onHeyFalcon: () {
                           HapticFeedback.lightImpact();
                           FalconVoiceModal.show(context);
