@@ -37,6 +37,7 @@ import { GeospatialCommandMap } from './components/GeospatialCommandMap';
 import { WardTriageQueue } from './components/WardTriageQueue';
 import { DispatchCrewModal } from './components/DispatchCrewModal';
 import { AiAggregatorConsole } from './components/AiAggregatorConsole';
+import { AtlasOrchestratorView } from './components/AtlasOrchestratorView';
 import { ReliefDeskView } from './components/ReliefDeskView';
 import { CouncilTicketsView } from './components/CouncilTicketsView';
 import { TacticalRadarView } from './components/TacticalRadarView';
@@ -221,7 +222,7 @@ export function App() {
     return (localStorage.getItem('ds_admin_theme') as 'light' | 'dark') || 'dark';
   });
   const [hazards, setHazards] = useState<HazardDocument[]>(initialHazards);
-  const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'triage' | 'ai' | 'relief' | 'tickets' | 'radar' | 'analytics' | 'admins' | 'users' | 'logs'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'triage' | 'ai' | 'atlas' | 'relief' | 'tickets' | 'radar' | 'analytics' | 'admins' | 'users' | 'logs'>('overview');
   const [selectedFilter, setSelectedFilter] = useState<string>('ALL');
   const [isFirebaseSynced, setIsFirebaseSynced] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -431,6 +432,9 @@ export function App() {
           <button className={navClass('ai')} onClick={() => setActiveTab('ai')}>
             <Cpu style={{ width: '16px', height: '16px' }} /><span>AI Aggregator</span>
           </button>
+          <button className={navClass('atlas')} onClick={() => setActiveTab('atlas')}>
+            <Radio style={{ width: '16px', height: '16px' }} /><span>ATLAS 9-Agent &amp; LoRa</span>
+          </button>
           <button className={navClass('relief')} onClick={() => setActiveTab('relief')}>
             <Building2 style={{ width: '16px', height: '16px' }} /><span>Relief &amp; Shelters</span>
           </button>
@@ -496,6 +500,7 @@ export function App() {
               {activeTab === 'map'       && 'Geospatial Radar & Live Heatmap'}
               {activeTab === 'triage'    && 'Ward Incident Triage & Field Dispatch'}
               {activeTab === 'ai'        && 'Hazard Aggregator AI Multi-Layer Engine'}
+              {activeTab === 'atlas'     && 'ATLAS 9-Agent Orchestrator & LoRa Gateway'}
               {activeTab === 'relief'    && 'Municipal Relief Desk & Shelter Allocations'}
               {activeTab === 'tickets'   && 'Municipal Authority Work Orders'}
               {activeTab === 'radar'     && 'Tactical Radar — Live Contact Tracking'}
@@ -758,6 +763,11 @@ export function App() {
           {/* ── TAB 4: AI ────────────────────────────── */}
           {activeTab === 'ai' && (
             <AiAggregatorConsole hazards={hazards} onStatusChange={handleStatusChange} />
+          )}
+
+          {/* ── TAB 4B: ATLAS 9-AGENT & LORA ─────────── */}
+          {activeTab === 'atlas' && (
+            <AtlasOrchestratorView hazards={hazards} />
           )}
 
           {/* ── TAB 5: RELIEF ────────────────────────── */}

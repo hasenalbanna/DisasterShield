@@ -5,6 +5,7 @@ import '../../../../core/services/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../voice_sos/presentation/widgets/falcon_voice_modal.dart';
+import '../../../atlas/presentation/screens/atlas_command_screen.dart';
 import 'evacuation_navigator_modal.dart';
 
 class TelemetryList extends StatelessWidget {
@@ -235,6 +236,69 @@ class TelemetryList extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // ATLAS 9-Agent AI & LoRa Gateway Entry Card
+        Semantics(
+          button: true,
+          label: 'Open ATLAS 9-Agent AI & LoRa Gateway',
+          child: Material(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(AppRadii.card),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadii.card),
+              onTap: () {
+                HapticFeedback.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AtlasCommandScreen()),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadii.card),
+                  border: Border.all(color: c.border, width: 1),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: c.infoTint,
+                        borderRadius: BorderRadius.circular(AppRadii.iconBox),
+                      ),
+                      child: Icon(Icons.hub_rounded, color: c.info, size: 20),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ATLAS 9-Agent AI & LoRa',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.cardTitle(c.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Orchestrator, ESP32 sensors & human approvals',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption(c.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios_rounded, size: 14, color: c.textSecondary),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ],
