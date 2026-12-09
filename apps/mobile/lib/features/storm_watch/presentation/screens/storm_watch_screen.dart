@@ -10,6 +10,7 @@ import '../../data/storm_risk_calculator.dart';
 import '../../data/storm_risk_config.dart';
 import '../../data/storm_watch_service.dart';
 import '../widgets/storm_trend_chart.dart';
+import '../widgets/storm_vortex_globe.dart';
 
 class StormWatchScreen extends ConsumerStatefulWidget {
   const StormWatchScreen({super.key});
@@ -178,9 +179,40 @@ class _StormWatchScreenState extends ConsumerState<StormWatchScreen> {
                     else if (state.dataUnavailable && !_simulationMode)
                       _buildDataUnavailableCard(c)
                     else if (activeAssessment != null) ...[
-                      _buildScoreHeroCard(c, activeAssessment, state),
-                      const SizedBox(height: AppSpacing.sectionGap),
-                      _buildSignalsSection(c, activeAssessment),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final scoreCard = StormVortexGlobe(
+                            assessment: activeAssessment,
+                            bandColor: _bandStyle(activeAssessment.band, c).color,
+                            bandLabel: _bandStyle(activeAssessment.band, c).label,
+                            updatedLabel: _simulationMode
+                                ? 'Simulation Mode'
+                                : _formatUpdatedAgo(state.lastUpdatedAt),
+                            locationLabel: state.locationLabel,
+                          );
+                          final signalsSection =
+                              _buildSignalsSection(c, activeAssessment);
+
+                          if (constraints.maxWidth >= 720) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 5, child: scoreCard),
+                                const SizedBox(width: AppSpacing.lg),
+                                Expanded(flex: 6, child: signalsSection),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              scoreCard,
+                              const SizedBox(height: AppSpacing.sectionGap),
+                              signalsSection,
+                            ],
+                          );
+                        },
+                      ),
                       const SizedBox(height: AppSpacing.sectionGap),
                       if (activeAssessment.hourlyTrend.isNotEmpty) ...[
                         StormTrendChart(points: activeAssessment.hourlyTrend),
@@ -370,118 +402,18 @@ class _StormWatchScreenState extends ConsumerState<StormWatchScreen> {
     );
   }
 
-  Widget _buildScoreHeroCard(
-    DisasterShieldColors c,
+  List<double> _sparklineValuesForSignal(
+    String signalId,
     StormRiskAssessment assessment,
-    StormWatchState state,
   ) {
-    final bandStyle = _bandStyle(assessment.band, c);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: c.navy,
-        borderRadius: BorderRadius.circular(AppRadii.hero),
-        border: Border.all(color: bandStyle.color.withValues(alpha: 0.45)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'SRI LANKA RISK TERMINAL',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sectionLabel(Colors.white.withValues(alpha: 0.72)),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: bandStyle.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(AppRadii.chip),
-                  border: Border.all(color: bandStyle.color),
-                ),
-                child: Text(
-                  bandStyle.label,
-                  style: AppTypography.tileLabel(bandStyle.color),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${assessment.scaledScore}',
-                style: AppTypography.title(Colors.white).copyWith(fontSize: 44, height: 1.0),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  '/ 100',
-                  style: AppTypography.body(Colors.white.withValues(alpha: 0.65)),
-                ),
-              ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    StormRiskConfig.indicativeScoreLabel,
-                    style: AppTypography.tileLabel(Colors.white),
-                  ),
-                  Text(
-                    'based on ${StormRiskConfig.activeSignalCount} of ${StormRiskConfig.totalSignalCount} signals',
-                    style: AppTypography.caption(Colors.white.withValues(alpha: 0.7)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadii.chip),
-            child: LinearProgressIndicator(
-              value: assessment.scaledScore / 100.0,
-              minHeight: 8,
-              backgroundColor: Colors.white.withValues(alpha: 0.12),
-              valueColor: AlwaysStoppedAnimation<Color>(bandStyle.color),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  state.locationLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption(Colors.white.withValues(alpha: 0.78)),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                _simulationMode
-                    ? 'Simulation Mode'
-                    : _formatUpdatedAgo(state.lastUpdatedAt),
-                style: AppTypography.caption(bandStyle.color),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final pts = assessment.hourlyTrend.take(24).toList();
+    if (pts.isEmpty) return const [];
+    return switch (signalId) {
+      'wind_gust' => pts.map((p) => p.windGustKmh).toList(),
+      'rain_24h' || 'rain_72h' => pts.map((p) => p.precipitationMm).toList(),
+      'pressure' => pts.map((p) => p.surfacePressureHpa).toList(),
+      _ => const [],
+    };
   }
 
   Widget _buildSignalsSection(
@@ -578,7 +510,18 @@ class _StormWatchScreenState extends ConsumerState<StormWatchScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.sm),
+                        SizedBox(
+                          width: 48,
+                          height: 18,
+                          child: CustomPaint(
+                            painter: _SignalSparklinePainter(
+                              values: _sparklineValuesForSignal(sig.id, assessment),
+                              color: barColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           sig.currentValueLabel,
                           style: AppTypography.caption(c.textSecondary),
@@ -681,4 +624,61 @@ class _StormWatchScreenState extends ConsumerState<StormWatchScreen> {
       label: Text(label),
     );
   }
+}
+
+class _SignalSparklinePainter extends CustomPainter {
+  final List<double> values;
+  final Color color;
+
+  _SignalSparklinePainter({required this.values, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.length < 2) {
+      final flatY = size.height * 0.5;
+      canvas.drawLine(
+        Offset(0, flatY),
+        Offset(size.width, flatY),
+        Paint()
+          ..color = color.withValues(alpha: 0.35)
+          ..strokeWidth = 1.2,
+      );
+      return;
+    }
+
+    var minVal = values.first;
+    var maxVal = values.first;
+    for (final v in values) {
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+    }
+    final range = (maxVal - minVal).abs() < 0.001 ? 1.0 : (maxVal - minVal);
+
+    final path = Path();
+    final dx = size.width / (values.length - 1);
+    for (var i = 0; i < values.length; i++) {
+      final norm = (values[i] - minVal) / range;
+      final x = i * dx;
+      final y = size.height - norm * (size.height - 4) - 2;
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SignalSparklinePainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color;
 }
