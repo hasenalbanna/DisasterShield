@@ -19,6 +19,7 @@ import '../widgets/maplibre_hazard_map.dart';
 import '../widgets/flood_depth_finder_modal.dart';
 import '../widgets/evacuation_navigator_modal.dart';
 import '../../../../core/services/firebase_hazard_service.dart';
+import '../../../storm_watch/presentation/widgets/storm_watch_entry_card.dart';
 
 class LiveHazardMapScreen extends ConsumerStatefulWidget {
   const LiveHazardMapScreen({super.key});
@@ -200,6 +201,12 @@ class _LiveHazardMapScreenState extends ConsumerState<LiveHazardMapScreen> {
                               // 4. Weather Card
                               const RepaintBoundary(
                                 child: LiveWeatherCard(fullWidth: true),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+
+                              // 4b. Storm Watch Terminal Entry Card
+                              const RepaintBoundary(
+                                child: StormWatchEntryCard(),
                               ),
                               const SizedBox(height: AppSpacing.sectionGap),
 
