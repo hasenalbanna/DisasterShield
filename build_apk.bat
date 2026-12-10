@@ -27,8 +27,8 @@ if errorlevel 1 (
 )
 
 echo.
-echo [2/3] Building release APK (this may take a few minutes)...
-call flutter build apk --release
+echo [2/3] Building release APK for real Android phones (arm64-v8a + armeabi-v7a)...
+call flutter build apk --release --target-platform android-arm64,android-arm
 if errorlevel 1 (
     echo [ERROR] flutter build apk failed.
     pause
