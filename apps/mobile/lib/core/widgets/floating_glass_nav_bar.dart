@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import '../../features/safety_game/safety_quest_game.dart';
 
 class FloatingGlassNavBar extends StatelessWidget {
   final int currentIndex;
@@ -56,6 +57,7 @@ class FloatingGlassNavBar extends StatelessWidget {
             icon: Icons.verified_user_rounded,
             label: 'Safety',
           ),
+          _buildPremiumGameButton(context),
         ],
       ),
     );
@@ -195,6 +197,62 @@ class FloatingGlassNavBar extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPremiumGameButton(BuildContext context) {
+    final c = context.dsColors;
+
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: 'Play Safety Quest kids game',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SafetyQuestScreen()),
+            );
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+            margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                  const Color(0xFFEC4899).withValues(alpha: 0.16),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(AppRadii.chip),
+              border: Border.all(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.sports_esports_rounded,
+                  size: 19,
+                  color: Color(0xFFF59E0B),
+                ),
+                const SizedBox(height: 2),
+                Flexible(
+                  child: Text(
+                    'Quest',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption(c.textPrimary),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
