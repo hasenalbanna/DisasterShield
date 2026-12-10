@@ -19,15 +19,15 @@ class FloatingGlassNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dsColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final navContent = Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: kIsWeb ? 0.96 : (isDark ? 0.90 : 0.94)),
+        color: const Color(0xFF181C24).withValues(alpha: kIsWeb ? 0.96 : 0.92),
         borderRadius: BorderRadius.circular(AppRadii.nav),
-        border: Border.all(color: c.border, width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.10),
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -122,8 +122,8 @@ class FloatingGlassNavBar extends StatelessWidget {
               curve: Curves.easeInOut,
               margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
               decoration: BoxDecoration(
-                color: isSelected ? c.surfaceAlt : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadii.tile),
+                color: isSelected ? c.sosColor : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadii.chip),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -132,7 +132,9 @@ class FloatingGlassNavBar extends StatelessWidget {
                   Icon(
                     icon,
                     size: 20,
-                    color: isSelected ? c.textPrimary : c.textSecondary,
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.72),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -140,7 +142,9 @@ class FloatingGlassNavBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption(
-                      isSelected ? c.textPrimary : c.textSecondary,
+                      isSelected
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.72),
                     ),
                   ),
                 ],
@@ -205,8 +209,6 @@ class FloatingGlassNavBar extends StatelessWidget {
   }
 
   Widget _buildPremiumGameButton(BuildContext context) {
-    final c = context.dsColors;
-
     return Expanded(
       child: Semantics(
         button: true,
@@ -249,7 +251,7 @@ class FloatingGlassNavBar extends StatelessWidget {
                     'Quest',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption(c.textPrimary),
+                    style: AppTypography.caption(Colors.white),
                   ),
                 ),
               ],
