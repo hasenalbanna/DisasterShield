@@ -401,9 +401,17 @@ export function App() {
         {/* Brand */}
         <div className="sidebar-brand">
           <div className="sidebar-logo">
-            <div className="logo-icon">
-              <ShieldAlert style={{ width: '18px', height: '18px', color: '#fff' }} />
-            </div>
+            <img
+              src="/logo.jpeg"
+              alt="DisasterShield"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '8px',
+                objectFit: 'cover',
+                border: '1px solid #2a2a2a',
+              }}
+            />
             <div className="logo-text">
               <h1>DisasterShield</h1>
               <span>Command v6.0</span>
