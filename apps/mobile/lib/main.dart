@@ -160,17 +160,13 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.shield,
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  size: 18,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  'assets/images/app_logo.jpeg',
+                  width: 28,
+                  height: 28,
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 10),
