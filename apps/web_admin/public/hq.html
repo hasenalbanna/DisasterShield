@@ -65,12 +65,23 @@ const RZ=[{c:[81.5,7.9],r:.55,k:1},{c:[81.2,8.6],r:.4,k:1},{c:[79.9,6.9],r:.3,k:
 const LF=[81.45,8.2],TRK=[[88,10.5],[86.2,9.9],[84.4,9.2],[82.8,8.6],LF];
 let I=[],sel=null,id=1;
 const rnd=(a,b)=>a+Math.random()*(b-a),circ=(c,r,n=36)=>Array.from({length:n+1},(_,i)=>{const t=i/n*6.283;return[c[0]+Math.cos(t)*r,c[1]+Math.sin(t)*r*.95]});
-function addInc(init){const d=D[Math.random()*D.length|0],z=Math.random()<.5?RZ[Math.random()*RZ.length|0]:{c:d.c,r:.3};
- const ty='FFFLWXC'[Math.random()*7|0];
- I.unshift({id:id++,ty,c:[z.c[0]+rnd(-z.r,z.r)*.8,z.c[1]+rnd(-z.r,z.r)*.8],st:'NEW',cr:Math.random()<.35,t:new Date(Date.now()-(init?rnd(0,36e5):0)),by:'user#'+(1000+Math.random()*8999|0),d:d.n});
- if(I.length>28)I.pop()}
-for(let i=0;i<12;i++)addInc(1);
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[80.9,7.9],zoom:7,pitch:60,bearing:-12});
+const NINTAVUR_REPORTS=[
+ {ty:'W',c:[81.849,7.369],cr:1,by:'Sacky Ahamed',ph:'0759330901',addr:'Karaitivu, Ampara District, 32340',dt:'12/25/2025 08:48 AM',desc:'Grid Blackout & Night Hazard (Post NO7 F5 HPR 01)',d:'Karaitivu'},
+ {ty:'W',c:[81.846,7.352],cr:0,by:'Abdul Haalik',ph:'0760083996',addr:'YSO Road, Nintavur 01 (NO1 F1 YSO 07)',dt:'12/24/2025 10:31 PM',desc:'Power Line & Streetlight Failure',d:'Nintavur 01'},
+ {ty:'W',c:[81.844,7.345],cr:1,by:'Musarraf Saheed',ph:'0764171286',addr:'49 Merza Lane Road, Nintavur 17',dt:'12/24/2025 06:53 PM',desc:'High-Occupancy School Corridor Blackout',d:'Nintavur 17'},
+ {ty:'W',c:[81.841,7.338],cr:0,by:'Muhammed Ahnaf',ph:'0751344592',addr:'Arasady, Addappalam, Ampara',dt:'12/24/2025 03:17 PM',desc:'Overhead Line & Light Fault (N21 F2 SAH 02)',d:'Addappalam'},
+ {ty:'W',c:[81.847,7.347],cr:1,by:'HASEN AL BANNA.',ph:'+94 76 303 3101',addr:'Moulana Road, Nintavur',dt:'12/24/2025 10:51 AM',desc:'Grid Power Outage (NO4 F4 MOU 09)',d:'Nintavur'},
+ {ty:'W',c:[81.851,7.350],cr:0,by:'Inas Mohamed',ph:'0775487286',addr:'T.A. Ln, Nintavur',dt:'12/24/2025 08:33 AM',desc:'Electrical Hazard & Blackout (N79 F2 TAL 01)',d:'Nintavur'},
+ {ty:'W',c:[81.842,7.349],cr:0,by:'Rimas Msm',ph:'0763007530',addr:'Ampara District, 32340',dt:'12/23/2025 11:55 PM',desc:'Grid Outage & Visibility Hazard',d:'Ampara'},
+ {ty:'F',c:[81.848,7.344],cr:1,by:'Mohammethu Fahath',ph:'0763145768',addr:'Vanniyar Road, Nintavur',dt:'12/23/2025 09:55 PM',desc:'Blocked Drainage & Floodwater Sand Debris',d:'Nintavur'},
+ {ty:'W',c:[81.850,7.366],cr:0,by:'Abdul Haalik',ph:'Not listed',addr:'Karaitivu, Ampara (1 F 1 YSO 07)',dt:'12/23/2025 08:35 PM',desc:'Junction Post Power Fault',d:'Karaitivu'},
+ {ty:'W',c:[81.845,7.343],cr:0,by:'Rifky Ahamed',ph:'Not listed',addr:'Theatre Road, Nintavur',dt:'12/23/2025 07:24 PM',desc:'Road Corridor Blackout',d:'Nintavur'},
+ {ty:'W',c:[81.849,7.345],cr:0,by:'Moothamby Vaddaanai',ph:'Not listed',addr:'Vanniyar Road, Nintavur',dt:'12/23/2025 06:40 PM',desc:'Streetlight Grid Failure',d:'Nintavur'},
+ {ty:'W',c:[81.840,7.355],cr:0,by:'Jawath Saleem',ph:'Not listed',addr:'Ampara District, 32340',dt:'12/23/2025 06:25 PM',desc:'Long-Term Grid Blackout',d:'Ampara'}
+];
+NINTAVUR_REPORTS.forEach(r=>I.push({id:id++,ty:r.ty,c:r.c,st:'NEW',cr:r.cr,t:new Date(r.dt),by:r.by,ph:r.ph,addr:r.addr,dt:r.dt,desc:r.desc,d:r.d}));
+function addInc(){const r=NINTAVUR_REPORTS[Math.random()*NINTAVUR_REPORTS.length|0];I.unshift({id:id++,ty:r.ty,c:[r.c[0]+rnd(-.004,.004),r.c[1]+rnd(-.004,.004)],st:'NEW',cr:r.cr,t:new Date(),by:r.by,ph:r.ph,addr:r.addr,dt:r.dt,desc:r.desc,d:r.d});if(I.length>28)I.pop()}
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[81.846,7.350],zoom:12.5,pitch:58,bearing:-12});
 map.addControl(new maplibregl.NavigationControl(),'top-right');
 const water=()=>({type:'FeatureCollection',features:I.filter(i=>i.ty=='F'&&i.st!='RESOLVED').map(i=>({type:'Feature',properties:{h:(i.cr?260:140)*(1+Math.sin(Date.now()/500+i.id)*.12),cr:i.cr?1:0},geometry:{type:'Polygon',coordinates:[circ(i.c,i.cr?.09:.06)]}}))});
 const users=[];D.forEach((d,k)=>{for(let j=0;j<45;j++)users.push({type:'Feature',properties:{k,a:0},geometry:{type:'Point',coordinates:[d.c[0]+rnd(-.35,.35),d.c[1]+rnd(-.35,.35)]}})});
@@ -96,11 +107,11 @@ map.on('load',()=>{
  marks();});
 let MK=[];
 function marks(){MK.forEach(m=>m.remove());MK=I.map(i=>{const e=document.createElement('div');e.className='ic'+(i.cr&&i.st!='RESOLVED'?' c':'');e.style.cssText='background:#000;cursor:pointer;'+(i.st=='RESOLVED'?'border-color:#00e676;color:#00e676':'');e.textContent=i.ty;e.onclick=()=>pick(i.id);return new maplibregl.Marker({element:e}).setLngLat(i.c).addTo(map)})}
-function pick(x){sel=I.find(i=>i.id==x);map.flyTo({center:sel.c,zoom:10.5,pitch:64,duration:1600});render()}
+function pick(x){sel=I.find(i=>i.id==x);map.flyTo({center:sel.c,zoom:14.5,pitch:64,duration:1600});render()}
 function render(){
  list.innerHTML=I.map(i=>`<div class="inc ${sel&&sel.id==i.id?'on':''}" onclick="pick(${i.id})"><div class="ic ${i.cr&&i.st!='RESOLVED'?'c':''}" style="${i.st=='RESOLVED'?'border-color:#00e676;color:#00e676':''}">${i.ty}</div><div>${T[i.ty]}<small>${i.d} · ${i.by} · ${i.t.toISOString().slice(11,16)}</small></div><b class="${i.st=='RESOLVED'?'up':i.st=='ENROUTE'?'':'dn'}">${i.st}</b></div>`).join('');
  cnt.textContent=I.length;nopen.textContent=I.filter(i=>i.st!='RESOLVED').length;
- sel?(document.getElementById('sel').innerHTML=`<b>${T[sel.ty]}</b> ${sel.cr?'<span class="dn">· CRITICAL</span>':''}<br><span style="color:var(--m)">${sel.d} · ${sel.c[1].toFixed(4)}, ${sel.c[0].toFixed(4)}<br>Reported by ${sel.by} (mobile) · ${sel.st}</span>${sel.st=='NEW'?'<button onclick="dispatch()">DISPATCH NEAREST RESCUE TEAM</button>':''}`):0;
+ sel?(document.getElementById('sel').innerHTML=`<b>${T[sel.ty]}</b> ${sel.cr?'<span class="dn">· CRITICAL</span>':''}<br><span style="color:var(--g)">${sel.by}</span> · <span style="color:#fff">${sel.ph||'N/A'}</span><br><span style="color:var(--m)">${sel.addr||sel.d} · ${sel.dt||''}<br>${sel.desc||''}<br>${sel.c[1].toFixed(4)}, ${sel.c[0].toFixed(4)} · ${sel.st}</span>${sel.st=='NEW'?'<button onclick="dispatch()">DISPATCH NEAREST RESCUE TEAM</button>':''}`):0;
  teams.innerHTML=BASE.map(t=>`<div class="d"><span></span><div>${t.n}</div><b class="${t.st=='AVAILABLE'?'up':'dn'}">${t.st}</b></div>`).join('');
  tc.textContent=BASE.filter(t=>t.st=='AVAILABLE').length+'/'+BASE.length+' FREE';
  dist.innerHTML=D.map((d,k)=>`<div class="d"><input type="checkbox" ${d.on?'checked':''} onchange="D[${k}].on=this.checked"><div>${d.n}<small style="display:block;color:var(--m)">impact ${d.eta}</small></div><b class="${d.al?'up':d.h?'dn':''}">${d.al?'ALERTED':d.u.toLocaleString()}</b></div>`).join('');
