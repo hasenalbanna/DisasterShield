@@ -26,16 +26,54 @@ class FalconVoiceAssistantService {
     final phrase = rawPhrase.toLowerCase().trim();
     debugPrint('Falcon Voice AI Processing: "$phrase"');
 
-    // 0. Wake Word & Status Check ("Hey Falcon wake up", "wake up", etc.)
-    if (phrase.contains('wake') || phrase.contains('hello') || phrase.contains('hi falcon') || phrase.contains('online') || phrase.contains('ready')) {
+    final isSinhala = _containsAny(phrase, const [
+      'ෆැල්කන්',
+      'උදව්',
+      'බේරගන්න',
+      'හදිසි',
+      'udaw',
+      'udav',
+      'beraganna',
+      'hadisi',
+    ]);
+    final isTamil = _containsAny(phrase, const [
+      'பால்கன்',
+      'உதவி',
+      'உதவுங்கள்',
+      'காப்பாற்றுங்கள்',
+      'அவசரம்',
+      'udhavi',
+      'udavi',
+      'kaapathunga',
+      'avasaram',
+    ]);
+
+    // 0. Wake Word & Status Check ("Hey Falcon", "ෆැල්කන්", "பால்கன்")
+    if (phrase.contains('wake') ||
+        phrase.contains('hello') ||
+        phrase.contains('hi falcon') ||
+        phrase.contains('online') ||
+        phrase.contains('ready') ||
+        (phrase.contains('ෆැල්කන්') && !phrase.contains('උදව්')) ||
+        (phrase.contains('பால்கன்') && !phrase.contains('உதவி'))) {
+      final reply = isSinhala
+          ? 'ෆැල්කන් AI සූදානම්. ඔබගේ හදිසි අවස්ථාව හෝ "උදව්" යනුවෙන් පවසන්න.'
+          : isTamil
+              ? 'பால்கன் AI தயாராக உள்ளது. உங்கள் அவசர நிலையை அல்லது "உதவி" என்று கூறுங்கள்.'
+              : 'Falcon AI is awake, active, and standing by. State your emergency command, report a hazard, or say "SOS".';
       return VoiceCommandResult(
         transcript: rawPhrase,
-        responseMessage: 'Falcon AI is awake, active, and standing by. State your emergency command, report a hazard, or say "SOS".',
+        responseMessage: reply,
       );
     }
 
-    // 1. Critical "I am in danger, report the issue" Trigger
-    if (phrase.contains('danger') || phrase.contains('emergency') || phrase.contains('sos') || phrase.contains('help')) {
+    // 1. Critical "I am in danger / help me" Trigger (EN + Sinhala + Tamil)
+    if (phrase.contains('danger') ||
+        phrase.contains('emergency') ||
+        phrase.contains('sos') ||
+        phrase.contains('help') ||
+        isSinhala ||
+        isTamil) {
       final hazardId = 'sos_falcon_${DateTime.now().millisecondsSinceEpoch.toRadixString(16)}';
       final hazard = HazardModel(
         id: hazardId,
@@ -240,5 +278,12 @@ class FalconVoiceAssistantService {
       generatedHazard: hazard,
       targetTabIndex: geminiAnalysis.targetTabIndex,
     );
+  }
+
+  static bool _containsAny(String text, List<String> needles) {
+    for (final n in needles) {
+      if (text.contains(n)) return true;
+    }
+    return false;
   }
 }

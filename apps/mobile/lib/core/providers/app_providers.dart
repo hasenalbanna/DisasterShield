@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_strings.dart';
 import '../models/hazard_model.dart';
 import '../services/location_service.dart';
 import '../services/firebase_hazard_service.dart';
@@ -323,6 +324,25 @@ final liveWeatherProvider = FutureProvider<LiveWeatherSnapshot>((ref) async {
     coords.latitude,
     coords.longitude,
   );
+});
+
+/// Riverpod 3 Notifier for AppLanguage (English / Sinhala / Tamil)
+class AppLanguageNotifier extends Notifier<AppLanguage> {
+  @override
+  AppLanguage build() => AppLanguage.en;
+
+  void setLanguage(AppLanguage lang) {
+    state = lang;
+  }
+}
+
+final appLanguageProvider =
+    NotifierProvider<AppLanguageNotifier, AppLanguage>(() {
+  return AppLanguageNotifier();
+});
+
+final appStringsProvider = Provider<AppStrings>((ref) {
+  return AppStrings(ref.watch(appLanguageProvider));
 });
 
 /// GlobalKeys for one-time tutorial_coach_mark targets (Command Center & SOS)

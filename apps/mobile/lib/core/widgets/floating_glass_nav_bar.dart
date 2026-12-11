@@ -2,12 +2,13 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../../features/safety_game/safety_quest_game.dart';
 
-class FloatingGlassNavBar extends StatelessWidget {
+class FloatingGlassNavBar extends ConsumerWidget {
   final int currentIndex;
   final ValueChanged<int> onIndexChanged;
 
@@ -18,7 +19,8 @@ class FloatingGlassNavBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(appStringsProvider);
     final navContent = Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
@@ -36,28 +38,28 @@ class FloatingGlassNavBar extends StatelessWidget {
             context: context,
             index: 0,
             icon: Icons.radar_rounded,
-            label: 'Radar',
+            label: s.navRadar,
           ),
           _buildNavItem(
             context: context,
             index: 1,
             icon: Icons.photo_camera_rounded,
-            label: 'Report',
+            label: s.navReport,
           ),
           _buildCenterSosButton(context),
           _buildNavItem(
             context: context,
             index: 3,
             icon: Icons.insights_rounded,
-            label: 'Tracker',
+            label: s.navTracker,
           ),
           _buildNavItem(
             context: context,
             index: 4,
             icon: Icons.verified_user_rounded,
-            label: 'Safety',
+            label: s.navSafety,
           ),
-          _buildPremiumGameButton(context),
+          _buildPremiumGameButton(context, s.navQuest),
         ],
       ),
     );
@@ -208,7 +210,7 @@ class FloatingGlassNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildPremiumGameButton(BuildContext context) {
+  Widget _buildPremiumGameButton(BuildContext context, String questLabel) {
     return Expanded(
       child: Semantics(
         button: true,
@@ -248,7 +250,7 @@ class FloatingGlassNavBar extends StatelessWidget {
                 const SizedBox(height: 2),
                 Flexible(
                   child: Text(
-                    'Quest',
+                    questLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption(Colors.white),
