@@ -19,7 +19,7 @@ class LiveWeatherCard extends ConsumerStatefulWidget {
 }
 
 class _LiveWeatherCardState extends ConsumerState<LiveWeatherCard> {
-  bool _isExpanded = false;
+  bool _isExpanded = true;
 
   @override
   Widget build(BuildContext context) {
