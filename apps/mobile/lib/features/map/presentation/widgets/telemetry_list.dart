@@ -240,10 +240,10 @@ class TelemetryList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
 
-        // ATLAS 9-Agent AI & LoRa Gateway Entry Card
+        // Falcon 12-Agent AI & LoRa Gateway Entry Card
         Semantics(
           button: true,
-          label: 'Open ATLAS 9-Agent AI & LoRa Gateway',
+          label: 'Open Falcon 12-Agent AI & LoRa Gateway',
           child: Material(
             color: c.surface,
             borderRadius: BorderRadius.circular(AppRadii.card),
@@ -279,7 +279,7 @@ class TelemetryList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'ATLAS 9-Agent AI & LoRa',
+                            'Falcon 12-Agent AI & LoRa',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.cardTitle(c.textPrimary),
