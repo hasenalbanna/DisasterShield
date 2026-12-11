@@ -444,7 +444,7 @@ export function App() {
             <Cpu style={{ width: '16px', height: '16px' }} /><span>AI Aggregator</span>
           </button>
           <button className={navClass('atlas')} onClick={() => setActiveTab('atlas')}>
-            <Radio style={{ width: '16px', height: '16px' }} /><span>ATLAS 9-Agent &amp; LoRa</span>
+            <Radio style={{ width: '16px', height: '16px' }} /><span>Falcon 12-Agent &amp; LoRa</span>
           </button>
           <button className={navClass('relief')} onClick={() => setActiveTab('relief')}>
             <Building2 style={{ width: '16px', height: '16px' }} /><span>Relief &amp; Shelters</span>
@@ -512,7 +512,7 @@ export function App() {
               {activeTab === 'map'       && 'Geospatial Radar & Live Heatmap'}
               {activeTab === 'triage'    && 'Ward Incident Triage & Field Dispatch'}
               {activeTab === 'ai'        && 'Hazard Aggregator AI Multi-Layer Engine'}
-              {activeTab === 'atlas'     && 'ATLAS 9-Agent Orchestrator & LoRa Gateway'}
+              {activeTab === 'atlas'     && 'Falcon 12-Agent Orchestrator & LoRa Gateway'}
               {activeTab === 'relief'    && 'Municipal Relief Desk & Shelter Allocations'}
               {activeTab === 'tickets'   && 'Municipal Authority Work Orders'}
               {activeTab === 'radar'     && 'Tactical Radar — Live Contact Tracking'}

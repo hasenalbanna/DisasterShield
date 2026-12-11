@@ -230,7 +230,7 @@ export function AtlasOrchestratorView({ hazards }: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Cpu size={18} color="#38bdf8" />
             <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', color: '#38bdf8' }}>
-              ATLAS CENTRAL AI ORCHESTRATOR • 9 SPECIALIZED AGENTS
+              FALCON CENTRAL AI ORCHESTRATOR • 12 SPECIALIZED AGENTS
             </span>
           </div>
           <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700 }}>
@@ -395,7 +395,7 @@ export function AtlasOrchestratorView({ hazards }: Props) {
         </div>
       </div>
 
-      {/* 9-Agent Architecture Matrix */}
+      {/* 12-Agent Falcon Architecture Matrix */}
       <div className="panel-card" style={{ padding: '18px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
           <Truck size={18} color="#2563eb" />

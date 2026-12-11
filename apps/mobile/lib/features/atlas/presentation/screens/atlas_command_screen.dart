@@ -16,11 +16,11 @@ class AtlasCommandScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: c.background,
       appBar: AppBar(
-        title: Text('ATLAS 9-Agent Command', style: AppTypography.title(c.textPrimary)),
+        title: Text('Falcon 12-Agent Command', style: AppTypography.title(c.textPrimary)),
         actions: [
           Semantics(
             button: true,
-            label: 'Run 9-Agent Orchestration Cycle',
+            label: 'Run 12-Agent Orchestration Cycle',
             child: IconButton(
               constraints: const BoxConstraints(
                 minWidth: AppSpacing.minTouchTarget,
@@ -63,7 +63,7 @@ class AtlasCommandScreen extends ConsumerWidget {
                     children: [
                       _StatusChip(
                         icon: Icons.hub_rounded,
-                        label: 'CENTRAL AI ORCHESTRATOR',
+                        label: 'FALCON AI ORCHESTRATOR',
                         color: c.info,
                       ),
                       _StatusChip(
@@ -80,7 +80,7 @@ class AtlasCommandScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    '9-Agent Disaster Coordination',
+                    '12-Agent Disaster Coordination',
                     style: AppTypography.title(Colors.white),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -153,10 +153,10 @@ class AtlasCommandScreen extends ConsumerWidget {
             _ResourceSummaryCard(resources: snapshot.resources),
             const SizedBox(height: AppSpacing.sectionGap),
 
-            // 5. All 9 Specialized Agents
+            // 5. All 12 Specialized Falcon Agents
             _SectionHeader(
-              title: '9 SPECIALIZED ATLAS AGENTS',
-              badgeText: '9 Active',
+              title: '12 SPECIALIZED FALCON AGENTS',
+              badgeText: '12 Active',
               badgeColor: c.info,
               badgeTint: c.infoTint,
             ),

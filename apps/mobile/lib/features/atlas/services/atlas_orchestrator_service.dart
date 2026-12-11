@@ -293,6 +293,30 @@ class AtlasOrchestratorNotifier extends Notifier<AtlasSystemSnapshot> {
         confidence: 0.95,
         status: AtlasAgentStatus.active,
       ),
+      const AtlasAgentState(
+        id: 10,
+        name: 'Storm Watch Agent',
+        role: 'Track 72h Open-Meteo gusts, rain & pressure',
+        latestOutput: '72h Sri Lanka storm corridor & risk index active.',
+        confidence: 0.96,
+        status: AtlasAgentStatus.active,
+      ),
+      const AtlasAgentState(
+        id: 11,
+        name: 'Falcon Voice Dispatch Agent',
+        role: 'Process EN/SI/TA hands-free distress speech',
+        latestOutput: 'Multilingual voice wake-word & NLU standing by.',
+        confidence: 0.94,
+        status: AtlasAgentStatus.active,
+      ),
+      const AtlasAgentState(
+        id: 12,
+        name: 'LoRa Mesh Telemetry Agent',
+        role: 'Relay off-grid ESP32 sensor & SOS packets',
+        latestOutput: '3 SX1276 LoRa nodes linked via 433/868 MHz mesh.',
+        confidence: 0.93,
+        status: AtlasAgentStatus.active,
+      ),
     ];
 
     final approvals = [
