@@ -21,6 +21,11 @@ html, body, #root {
   --btn-border: #ffffff;
 }
 
+.nav-btn.active,
+.nav-btn.active * {
+  color: #000000 !important;
+}
+
 /* ═══════════════════════════════════════════════════════════
    DESIGN SYSTEM TOKENS
 ═══════════════════════════════════════════════════════════ */
