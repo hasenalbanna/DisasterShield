@@ -27,7 +27,7 @@ if errorlevel 1 (
 
 echo.
 echo [2/2] Deploying to Cloudflare Workers...
-call npx wrangler deploy
+call npx --yes wrangler@4.172.1 deploy --name disastershield-monitor
 if errorlevel 1 (
     echo [ERROR] wrangler deploy failed. Make sure Node.js is v22.19.0 or newer.
     pause
