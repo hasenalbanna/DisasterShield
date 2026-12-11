@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DisasterShield // HQ Command</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--p:#0a0a0a;--l:#2a2a2a;--m:#808080;--g:#00e676;--r:#ff1744}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#e8e8e8;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;height:100vh;display:grid;grid-template-rows:34px 1fr;overflow:hidden}
+.top{display:flex;align-items:center;border-bottom:1px solid var(--l);background:var(--p);overflow:hidden;white-space:nowrap}
+.brand{padding:0 14px;font-weight:700;letter-spacing:2px;border-right:1px solid var(--l);height:100%;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;background:var(--g);border-radius:50%;animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}
+.tape{display:inline-flex;gap:28px;padding-left:20px;animation:sc 40s linear infinite}@keyframes sc{to{transform:translateX(-50%)}}
+.up{color:var(--g)}.dn{color:var(--r)}
+main{display:grid;grid-template-columns:290px 1fr 350px;min-height:0}
+aside{background:var(--p);overflow:auto;border-right:1px solid var(--l)}aside.r{border:0;border-left:1px solid var(--l)}
+h3{font-size:10px;letter-spacing:2px;color:var(--m);padding:9px 12px;border-bottom:1px solid var(--l);position:sticky;top:0;background:var(--p);z-index:2;display:flex;justify-content:space-between}
+.inc{padding:8px 12px;border-bottom:1px solid #151515;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}
+.inc:hover,.inc.on{background:#171717}.inc small{display:block;color:var(--m);font-size:10px}
+.ic{width:26px;height:26px;border:1px solid #fff;display:grid;place-items:center;font-weight:700}
+.ic.c{border-color:var(--r);color:var(--r)}
+.sel{padding:10px 12px;border-bottom:1px solid var(--l);background:#111}
+button{background:#fff;color:#000;border:0;font:700 11px ui-monospace,monospace;padding:8px 10px;cursor:pointer;letter-spacing:1px;width:100%;margin-top:8px}
+button:hover{background:var(--g)}button.red{background:var(--r);color:#fff}button.red:hover{background:#fff;color:#000}
+#mw{position:relative;min-width:0}#map{position:absolute;inset:0;filter:grayscale(1) contrast(1.15) brightness(.9)}
+#rain{position:absolute;inset:0;pointer-events:none;z-index:2}
+.hud{position:absolute;left:12px;top:12px;z-index:3;background:rgba(0,0,0,.82);border:1px solid var(--l);padding:8px 12px}
+.hud div{display:flex;justify-content:space-between;gap:16px}
+.leg{position:absolute;left:12px;bottom:26px;z-index:3;background:rgba(0,0,0,.82);border:1px solid var(--l);padding:8px 12px;color:var(--m);font-size:10px}
+#sph{width:100%;height:210px;display:block;background:#000}
+.ov{position:relative}.ov .t{position:absolute;left:12px;bottom:8px}.ov .t b{font-size:20px}
+.d{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:7px 12px;border-bottom:1px solid #151515;align-items:center}
+.cyc{width:70px;height:70px;animation:sp 4s linear infinite;filter:drop-shadow(0 0 8px #fff)}@keyframes sp{to{transform:rotate(-360deg)}}
+.pop{color:#000}
+#toast{position:absolute;right:14px;top:14px;z-index:5;background:#fff;color:#000;padding:10px 14px;font-weight:700;display:none;max-width:320px}
+</style></head><body>
+<div class="top"><div class="brand"><span class="dot"></span>DISASTERSHIELD · HQ</div><div style="overflow:hidden;flex:1"><div class="tape" id="tape"></div></div></div>
+<main>
+<aside>
+<h3><span>CITIZEN REPORTS · MOBILE</span><span id="cnt"></span></h3>
+<div class="sel" id="sel">Select a report on the list or map</div>
+<div id="list"></div>
+</aside>
+<div id="mw"><div id="map"></div><canvas id="rain"></canvas><div id="toast"></div>
+<div class="hud"><div><span>UTC</span><b id="clk"></b></div><div><span>OPEN REPORTS</span><b class="dn" id="nopen"></b></div><div><span>RAIN ZONES</span><b id="nrain"></b></div><div><span>LANDFALL IN</span><b class="dn" id="cd"></b></div></div>
+<div class="leg"><b style="color:#fff">F</b> flood &nbsp;<b style="color:#fff">L</b> landslide &nbsp;<b style="color:#fff">W</b> wind/tree &nbsp;<b style="color:#fff">X</b> fire &nbsp;<b style="color:#fff">C</b> cyclone damage<br>red box = critical · <span class="up">green</span> = resolved · white dots = app users<br>Simulated demo data — plug in your API</div></div>
+<aside class="r">
+<h3><span>CYCLONE · BAY OF BENGAL</span><span class="dn">78 kt</span></h3>
+<div class="ov"><canvas id="sph"></canvas><div class="t">LANDFALL<br><b class="dn">TRINCOMALEE – BATTICALOA</b></div></div>
+<h3><span>AT-RISK DISTRICTS · SELECT TO ALERT</span><span>USERS</span></h3>
+<div id="dist"></div><div style="padding:0 12px 10px"><button class="red" id="send">SEND ALERT TO SELECTED AREAS</button></div>
+<h3><span>REPORTS / HOUR</span><span><span class="dn">■</span> open <span class="up">■</span> resolved</span></h3>
+<canvas id="bars" style="width:100%;height:110px;display:block"></canvas>
+<h3><span>RESCUE TEAMS</span><span id="tc"></span></h3><div id="teams"></div>
+</aside></main>
+<script>
+const T={F:'FLOOD',L:'LANDSLIDE',W:'WIND / TREE FALL',X:'FIRE',C:'CYCLONE DAMAGE'};
+const D=[ // name,[lng,lat],pop users,eta,risk(1 high)
+{n:'Trincomalee',c:[81.2,8.57],u:4820,eta:'T+5h 40m',h:1},{n:'Batticaloa',c:[81.7,7.72],u:6130,eta:'T+6h 10m',h:1},
+{n:'Mullaitivu',c:[80.8,9.27],u:1960,eta:'T+6h 30m',h:1},{n:'Ampara',c:[81.67,7.3],u:3240,eta:'T+7h 00m',h:0},
+{n:'Polonnaruwa',c:[81.0,7.94],u:2210,eta:'T+8h 15m',h:0},{n:'Jaffna',c:[80.0,9.66],u:3870,eta:'T+9h 00m',h:0}];
+D.forEach(d=>d.on=true);
+const BASE=[{n:'Alpha · Colombo',c:[79.87,6.93]},{n:'Bravo · Galle',c:[80.22,6.05]},{n:'Charlie · Kandy',c:[80.63,7.29]},{n:'Delta · Trinco',c:[81.23,8.58]},{n:'Echo · Batticaloa',c:[81.69,7.71]},{n:'Foxtrot · Jaffna',c:[80.01,9.66]}].map(t=>({...t,st:'AVAILABLE'}));
+const RZ=[{c:[81.5,7.9],r:.55,k:1},{c:[81.2,8.6],r:.4,k:1},{c:[79.9,6.9],r:.3,k:.6},{c:[80.0,6.4],r:.3,k:.7},{c:[80.5,7.3],r:.35,k:.5}];
+const LF=[81.45,8.2],TRK=[[88,10.5],[86.2,9.9],[84.4,9.2],[82.8,8.6],LF];
+let I=[],sel=null,id=1;
+const rnd=(a,b)=>a+Math.random()*(b-a),circ=(c,r,n=36)=>Array.from({length:n+1},(_,i)=>{const t=i/n*6.283;return[c[0]+Math.cos(t)*r,c[1]+Math.sin(t)*r*.95]});
+function addInc(init){const d=D[Math.random()*D.length|0],z=Math.random()<.5?RZ[Math.random()*RZ.length|0]:{c:d.c,r:.3};
+ const ty='FFFLWXC'[Math.random()*7|0];
+ I.unshift({id:id++,ty,c:[z.c[0]+rnd(-z.r,z.r)*.8,z.c[1]+rnd(-z.r,z.r)*.8],st:'NEW',cr:Math.random()<.35,t:new Date(Date.now()-(init?rnd(0,36e5):0)),by:'user#'+(1000+Math.random()*8999|0),d:d.n});
+ if(I.length>28)I.pop()}
+for(let i=0;i<12;i++)addInc(1);
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[80.9,7.9],zoom:7,pitch:60,bearing:-12});
+map.addControl(new maplibregl.NavigationControl(),'top-right');
+const water=()=>({type:'FeatureCollection',features:I.filter(i=>i.ty=='F'&&i.st!='RESOLVED').map(i=>({type:'Feature',properties:{h:(i.cr?260:140)*(1+Math.sin(Date.now()/500+i.id)*.12),cr:i.cr?1:0},geometry:{type:'Polygon',coordinates:[circ(i.c,i.cr?.09:.06)]}}))});
+const users=[];D.forEach((d,k)=>{for(let j=0;j<45;j++)users.push({type:'Feature',properties:{k,a:0},geometry:{type:'Point',coordinates:[d.c[0]+rnd(-.35,.35),d.c[1]+rnd(-.35,.35)]}})});
+const disp=()=>({type:'FeatureCollection',features:I.filter(i=>i.st=='ENROUTE').map(i=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[i.team.c,i.c]}}))});
+map.on('load',()=>{
+ map.addSource('fl',{type:'geojson',data:water()});
+ map.addLayer({id:'wat',type:'fill-extrusion',source:'fl',paint:{'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,'fill-extrusion-opacity':.8,'fill-extrusion-color':['case',['==',['get','cr'],1],'#fff','#9a9a9a']}});
+ map.addSource('rz',{type:'geojson',data:{type:'FeatureCollection',features:RZ.map(z=>({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[circ(z.c,z.r)]}}))}});
+ map.addLayer({id:'rzl',type:'line',source:'rz',paint:{'line-color':'#fff','line-width':1,'line-dasharray':[2,3],'line-opacity':.5}});
+ map.addSource('risk',{type:'geojson',data:{type:'FeatureCollection',features:D.map(d=>({type:'Feature',properties:{h:d.h},geometry:{type:'Polygon',coordinates:[circ(d.c,.4)]}}))}});
+ map.addLayer({id:'rk',type:'fill',source:'risk',paint:{'fill-color':'#ff1744','fill-opacity':['case',['==',['get','h'],1],.2,.08]}});
+ map.addLayer({id:'rkl',type:'line',source:'risk',paint:{'line-color':'#ff1744','line-width':1}});
+ map.addSource('tr',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:TRK}}});
+ map.addLayer({id:'trl',type:'line',source:'tr',paint:{'line-color':'#fff','line-width':2.5,'line-dasharray':[2,2]}});
+ map.addSource('us',{type:'geojson',data:{type:'FeatureCollection',features:users}});
+ map.addLayer({id:'usr',type:'circle',source:'us',paint:{'circle-radius':2.5,'circle-color':['case',['==',['get','a'],1],'#00e676','#fff'],'circle-opacity':.8}});
+ map.addSource('dp',{type:'geojson',data:disp()});
+ map.addLayer({id:'dpl',type:'line',source:'dp',paint:{'line-color':'#00e676','line-width':2,'line-dasharray':[1,2]}});
+ const e=document.createElement('div');e.innerHTML='<svg class="cyc" viewBox="-32 -32 64 64" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M0 0C4-2 6 2 2 5C-4 9-10 2-6-5C0-13 12-9 14-1C16 9 6 17-5 15C-16 12-20-2-12-12C-4-22 16-20 22-8"/><path d="M0 0C-4 2-6-2-2-5C4-9 10-2 6 5C0 13-12 9-14 1C-16-9-6-17 5-15C16-12 20 2 12 12C4 22-16 20-22 8" opacity=".6"/></svg>';
+ new maplibregl.Marker({element:e}).setLngLat(TRK[3]).addTo(map);
+ const lf=document.createElement('div');lf.innerHTML='<div style="border:2px solid #ff1744;color:#ff1744;background:#000;padding:2px 6px;font-weight:700">✕ LANDFALL</div>';new maplibregl.Marker({element:lf}).setLngLat(LF).addTo(map);
+ setInterval(()=>{map.getSource('fl').setData(water());map.getSource('dp').setData(disp())},120);
+ marks();});
+let MK=[];
+function marks(){MK.forEach(m=>m.remove());MK=I.map(i=>{const e=document.createElement('div');e.className='ic'+(i.cr&&i.st!='RESOLVED'?' c':'');e.style.cssText='background:#000;cursor:pointer;'+(i.st=='RESOLVED'?'border-color:#00e676;color:#00e676':'');e.textContent=i.ty;e.onclick=()=>pick(i.id);return new maplibregl.Marker({element:e}).setLngLat(i.c).addTo(map)})}
+function pick(x){sel=I.find(i=>i.id==x);map.flyTo({center:sel.c,zoom:10.5,pitch:64,duration:1600});render()}
+function render(){
+ list.innerHTML=I.map(i=>`<div class="inc ${sel&&sel.id==i.id?'on':''}" onclick="pick(${i.id})"><div class="ic ${i.cr&&i.st!='RESOLVED'?'c':''}" style="${i.st=='RESOLVED'?'border-color:#00e676;color:#00e676':''}">${i.ty}</div><div>${T[i.ty]}<small>${i.d} · ${i.by} · ${i.t.toISOString().slice(11,16)}</small></div><b class="${i.st=='RESOLVED'?'up':i.st=='ENROUTE'?'':'dn'}">${i.st}</b></div>`).join('');
+ cnt.textContent=I.length;nopen.textContent=I.filter(i=>i.st!='RESOLVED').length;
+ sel?(document.getElementById('sel').innerHTML=`<b>${T[sel.ty]}</b> ${sel.cr?'<span class="dn">· CRITICAL</span>':''}<br><span style="color:var(--m)">${sel.d} · ${sel.c[1].toFixed(4)}, ${sel.c[0].toFixed(4)}<br>Reported by ${sel.by} (mobile) · ${sel.st}</span>${sel.st=='NEW'?'<button onclick="dispatch()">DISPATCH NEAREST RESCUE TEAM</button>':''}`):0;
+ teams.innerHTML=BASE.map(t=>`<div class="d"><span></span><div>${t.n}</div><b class="${t.st=='AVAILABLE'?'up':'dn'}">${t.st}</b></div>`).join('');
+ tc.textContent=BASE.filter(t=>t.st=='AVAILABLE').length+'/'+BASE.length+' FREE';
+ dist.innerHTML=D.map((d,k)=>`<div class="d"><input type="checkbox" ${d.on?'checked':''} onchange="D[${k}].on=this.checked"><div>${d.n}<small style="display:block;color:var(--m)">impact ${d.eta}</small></div><b class="${d.al?'up':d.h?'dn':''}">${d.al?'ALERTED':d.u.toLocaleString()}</b></div>`).join('');
+ marks();tape();bars()}
+function dispatch(){if(!sel)return;const f=BASE.filter(t=>t.st=='AVAILABLE');if(!f.length){toast('NO FREE TEAMS');return}
+ const dd=t=>Math.hypot(t.c[0]-sel.c[0],t.c[1]-sel.c[1]);const t=f.sort((a,b)=>dd(a)-dd(b))[0];t.st='DISPATCHED';sel.st='ENROUTE';sel.team=t;
+ toast('TEAM '+t.n.toUpperCase()+' → '+T[sel.ty]+' · '+sel.d);const s=sel;
+ setTimeout(()=>{s.st='RESOLVED';t.st='AVAILABLE';render()},25000);render()}
+send.onclick=()=>{const ds=D.filter(d=>d.on&&!d.al);if(!ds.length){toast('NOTHING SELECTED');return}
+ let n=0;ds.forEach(d=>{d.al=1;n+=d.u});const ks=D.map((d,k)=>d.al?k:-1);
+ users.forEach(u=>{if(ks.includes(u.properties.k))u.properties.a=1});map.getSource('us').setData({type:'FeatureCollection',features:users});
+ toast('CYCLONE ALERT SENT → '+n.toLocaleString()+' app users in '+ds.map(d=>d.n).join(', ')+'. Push + SMS + siren.');render()};
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',5000)}
+function tape(){const c={};I.forEach(i=>{if(i.st!='RESOLVED')c[i.ty]=(c[i.ty]||0)+1});const s=Object.keys(T).map(k=>`<span>${T[k]} <b class="${(c[k]||0)>2?'dn':'up'}">${c[k]||0} ${(c[k]||0)>2?'▲':'▼'}</b></span>`).join('')+'<span>CYCLONE <b class="dn">78kt ▲</b></span><span>RESCUE TEAMS FREE <b class="up">'+BASE.filter(t=>t.st=='AVAILABLE').length+'</b></span>';tapeEl.innerHTML=s+s}
+const tapeEl=document.getElementById('tape');
+const H=Array.from({length:24},()=>[rnd(2,9)|0,rnd(1,8)|0]);
+function bars(){const cv=document.getElementById('bars'),x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=220;x.clearRect(0,0,cv.width,220);const w=cv.width/24;
+ H[23]=[I.filter(i=>i.st!='RESOLVED').length,I.filter(i=>i.st=='RESOLVED').length];
+ H.forEach((h,i)=>{x.fillStyle='#ff1744';const a=h[0]*10,b=h[1]*10;x.fillRect(i*w+3,210-a,w-6,a);x.fillStyle='#00e676';x.fillRect(i*w+3,210-a-b,w-6,b)})}
+// rain overlay: drops fall onto real map coordinates, ripples on landing
+const rc=document.getElementById('rain'),rx=rc.getContext('2d'),drops=[];
+RZ.forEach((z,k)=>{for(let j=0;j<90*z.k+30;j++)drops.push({z,dx:rnd(-1,1)*z.r,dy:rnd(-1,1)*z.r*.95,p:Math.random(),v:rnd(.015,.03)})});
+function rain(){rc.width=rc.clientWidth;rc.height=rc.clientHeight;rx.clearRect(0,0,rc.width,rc.height);
+ if(map.loaded||map.isStyleLoaded()){for(const d of drops){if(d.dx*d.dx+d.dy*d.dy>d.z.r*d.z.r)continue;d.p+=d.v;if(d.p>1)d.p=0;
+ const q=map.project([d.z.c[0]+d.dx,d.z.c[1]+d.dy]),hgt=(1-d.p)*140*Math.max(1,map.getPitch()/45);
+ if(d.p<.93){rx.strokeStyle='rgba(255,255,255,.55)';rx.lineWidth=1;rx.beginPath();rx.moveTo(q.x-hgt*.12,q.y-hgt);rx.lineTo(q.x-hgt*.12+2,q.y-hgt+14);rx.stroke()}
+ else{rx.strokeStyle='rgba(255,255,255,'+(1-d.p)*8+')';rx.beginPath();rx.ellipse(q.x,q.y,(d.p-.93)*100,(d.p-.93)*40,0,0,6.283);rx.stroke()}}}
+ requestAnimationFrame(rain)}rain();
+// cyclone sphere (wire-loop globe like the reference dashboard)
+const sc=document.getElementById('sph'),sx=sc.getContext('2d');let ang=0;const L=Array.from({length:60},(_,i)=>({a:rnd(0,6.28),b:rnd(0,6.28),s:rnd(.35,1),o:rnd(.1,.45),e:rnd(.55,1)}));
+function sph(){sc.width=sc.clientWidth*2;sc.height=420;const W=sc.width,Hh=420,R=Math.min(W,Hh)*.43;sx.fillStyle='#000';sx.fillRect(0,0,W,Hh);ang+=.01;
+ L.forEach(l=>{sx.strokeStyle='rgba(255,255,255,'+l.o+')';sx.lineWidth=1.2;sx.beginPath();for(let t=0;t<=64;t++){const u=t/64*6.283;let X=Math.cos(u)*l.s,Y=Math.sin(u)*l.s*l.e,Z=Math.sin(u*2+l.a)*.3;
+ const c1=Math.cos(l.a+ang),s1=Math.sin(l.a+ang);let x1=X*c1-Z*s1,z1=X*s1+Z*c1;const c2=Math.cos(l.b),s2=Math.sin(l.b);let y1=Y*c2-z1*s2;
+ // spiral swirl: rotate by radius so loops wind like a storm
+ const r=Math.hypot(x1,y1),sw=ang*3-r*2.4,px=x1*Math.cos(sw)-y1*Math.sin(sw),py=x1*Math.sin(sw)+y1*Math.cos(sw);
+ const gx=W/2+px*R,gy=Hh/2+py*R;t?sx.lineTo(gx,gy):sx.moveTo(gx,gy)}sx.stroke()});
+ sx.fillStyle='#000';sx.beginPath();sx.arc(W/2,Hh/2,R*.1,0,6.283);sx.fill();sx.strokeStyle='#ff1744';sx.lineWidth=2;sx.stroke();requestAnimationFrame(sph)}sph();
+setInterval(()=>clk.textContent=new Date().toISOString().slice(11,19),1000);
+const LT=Date.now()+5.7*36e5;setInterval(()=>{const s=Math.max(0,LT-Date.now())/1000|0;cd.textContent=(s/3600|0)+'h '+('0'+(s%3600/60|0)).slice(-2)+'m '+('0'+s%60).slice(-2)+'s'},1000);
+nrain.textContent=RZ.length;
+setInterval(()=>{addInc();render()},8000);render();
+</script></body></html>

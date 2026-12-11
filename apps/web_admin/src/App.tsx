@@ -222,7 +222,7 @@ export function App() {
     return (localStorage.getItem('ds_admin_theme') as 'light' | 'dark') || 'dark';
   });
   const [hazards, setHazards] = useState<HazardDocument[]>(initialHazards);
-  const [activeTab, setActiveTab] = useState<'overview' | 'map' | 'triage' | 'ai' | 'atlas' | 'relief' | 'tickets' | 'radar' | 'analytics' | 'admins' | 'users' | 'logs'>('overview');
+  const [activeTab, setActiveTab] = useState<'hq' | 'overview' | 'map' | 'triage' | 'ai' | 'atlas' | 'relief' | 'tickets' | 'radar' | 'analytics' | 'admins' | 'users' | 'logs'>('hq');
   const [selectedFilter, setSelectedFilter] = useState<string>('ALL');
   const [isFirebaseSynced, setIsFirebaseSynced] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -420,6 +420,9 @@ export function App() {
         <nav className="sidebar-nav">
           <div className="nav-section-label">Operations</div>
 
+          <button className={navClass('hq')} onClick={() => setActiveTab('hq')}>
+            <ShieldAlert style={{ width: '16px', height: '16px' }} /><span>HQ Command (Live)</span>
+          </button>
           <button className={navClass('overview')} onClick={() => setActiveTab('overview')}>
             <Activity style={{ width: '16px', height: '16px' }} /><span>Overview</span>
           </button>
@@ -496,6 +499,7 @@ export function App() {
         <header className="top-header">
           <div className="header-left">
             <h2 className="page-title">
+              {activeTab === 'hq'        && 'DisasterShield // HQ Command'}
               {activeTab === 'overview'  && 'Municipal Emergency Operations'}
               {activeTab === 'map'       && 'Geospatial Radar & Live Heatmap'}
               {activeTab === 'triage'    && 'Ward Incident Triage & Field Dispatch'}
@@ -544,6 +548,19 @@ export function App() {
         <main className="content-area" key={activeTab}>
 
           {/* ── TAB 1: OVERVIEW ──────────────────────── */}
+          {activeTab === 'hq' && (
+            <iframe
+              src="/hq.html"
+              title="DisasterShield HQ Command"
+              style={{
+                width: '100%',
+                height: 'calc(100vh - 68px)',
+                border: 'none',
+                display: 'block',
+                background: '#000',
+              }}
+            />
+          )}
           {activeTab === 'overview' && (
             <div>
               {/* 5 Crisis Stat Cards connected to Mobile App Data */}
