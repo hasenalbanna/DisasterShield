@@ -9,6 +9,7 @@ import '../../../profile/presentation/widgets/safe_zones_modal.dart';
 import '../../data/storm_risk_calculator.dart';
 import '../../data/storm_risk_config.dart';
 import '../../data/storm_watch_service.dart';
+import '../widgets/sri_lanka_storm_track_card.dart';
 import '../widgets/storm_trend_chart.dart';
 import '../widgets/storm_vortex_globe.dart';
 
@@ -212,6 +213,12 @@ class _StormWatchScreenState extends ConsumerState<StormWatchScreen> {
                             ],
                           );
                         },
+                      ),
+                      const SizedBox(height: AppSpacing.sectionGap),
+                      SriLankaStormTrackCard(
+                        bandColor: _bandStyle(activeAssessment.band, c).color,
+                        scaledScore: activeAssessment.scaledScore,
+                        isSimulation: _simulationMode,
                       ),
                       const SizedBox(height: AppSpacing.sectionGap),
                       if (activeAssessment.hourlyTrend.isNotEmpty) ...[

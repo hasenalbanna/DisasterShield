@@ -9,14 +9,12 @@ class CaseTrackerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hazardsAsync = ref.watch(liveHazardsProvider);
+    final allHazards = ref.watch(hazardListProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final allHazards = hazardsAsync.value ?? [];
-
-    final myReports = allHazards.where((h) => h.status != 'RESOLVED').toList();
+    final myReports = allHazards.where((h) => h.status != 'RESOLVED_SAFE').toList();
     final wardAlerts = allHazards.where((h) => h.status == 'AREA_ALERT').toList();
-    final resolvedCases = allHazards.where((h) => h.status == 'RESOLVED').toList();
+    final resolvedCases = allHazards.where((h) => h.status == 'RESOLVED_SAFE' || h.status == 'RESOLVED').toList();
 
     return DefaultTabController(
       length: 3,

@@ -15,7 +15,7 @@ class AppSpacing {
   static const double screenPadding = lg;
   static const double sectionGap = xl;
   static const double gridGap = sm;
-  static const double bottomScrollPadding = 96.0;
+  static const double bottomScrollPadding = 128.0;
   static const double minTouchTarget = 48.0;
 }
 
