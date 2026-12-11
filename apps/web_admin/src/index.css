@@ -1,10 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-/* Global Pure Black & White Monochrome Mode */
+/* Global Black & White Terminal Base (preserving Red & Green status/buttons) */
 html, body, #root {
   background: #000000 !important;
   color: #ffffff !important;
-  filter: grayscale(1) contrast(1.12);
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-card: #0a0a0a;
+  --bg-card-hover: #141414;
+  --bg-sidebar: #0a0a0a;
+  --bg-header: rgba(10, 10, 10, 0.94);
+  --border-subtle: #2a2a2a;
+  --border-active: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
+  --accent: #ffffff;
+  --btn-bg: #ffffff;
+  --btn-text: #000000;
+  --btn-border: #ffffff;
 }
 
 /* ═══════════════════════════════════════════════════════════
